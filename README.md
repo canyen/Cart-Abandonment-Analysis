@@ -1,5 +1,3 @@
-# BÁO CÁO PHÂN TÍCH HÀNH VI BỎ GIỎ HÀNG
-
 **Dự án:** Phân tích hành vi bỏ giỏ hàng và hiệu quả chiến dịch marketing  
 **Dữ liệu:** NovaRetail E-Commerce Marketing Analytics Dataset v1.0  
 **Quy mô:** 10.000 khách hàng, 30 biến, 5 nhóm chiến dịch  
