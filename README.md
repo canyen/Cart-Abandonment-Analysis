@@ -298,8 +298,6 @@ Không quy tắc phân nhóm nào cải thiện giá trị ngoài mẫu. Kết q
 cart_abandonment/
 ├── analysis.py
 ├── test_analysis.py
-├── AGENTS.md
-├── BAO_CAO_PHIEN_LAM_VIEC.md
 ├── BAO_CAO_PHAN_TICH_TOAN_DU_AN.md
 ├── data/
 │   ├── NovaRetail_Dataset_v1.0.csv
