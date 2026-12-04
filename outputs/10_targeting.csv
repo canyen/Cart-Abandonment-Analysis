@@ -1,0 +1,5 @@
+﻿moderator,interaction_significant,baseline_best_arm,targeted,gain,gain_sd,win_share,rule_full_data
+device_type,False,5.123249115972897,4.952729472658756,-0.17051964331413974,0.3500228762815665,0.07,"{'Desktop': 'personalised_email', 'Mobile': 'personalised_email', 'Tablet': 'paid_social'}"
+loyalty_tier,False,5.123249115972897,4.9134450511994245,-0.2098040647734717,0.3719665092947584,0.05,"{'Bronze': 'personalised_email', 'Gold': 'personalised_email', 'None': 'personalised_email', 'Silver': 'personalised_email'}"
+new_customer,False,5.123249115972897,5.097041489814289,-0.02620762615860723,0.1217351376196225,0.0,"{0: 'personalised_email', 1: 'personalised_email'}"
+rfm_segment,False,5.123249115972897,4.7830114877641,-0.3402376282087956,0.4576131694203578,0.27,"{'At risk': 'personalised_email', 'Champions': 'personalised_email', 'Hibernating': 'personalised_email', 'Loyal': 'generic_email', 'Need attention': 'personalised_email', 'Never purchased': 'personalised_email', 'Potential loyalist': 'personalised_email'}"

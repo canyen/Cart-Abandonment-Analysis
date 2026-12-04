@@ -1,0 +1,26 @@
+import numpy as np
+import pandas as pd
+
+import analysis as a
+
+
+def test_ipw_recovers_arm_mean():
+    arm, y, p = ["x", "y", "x", "y"], [1, 0, 3, 0], [0.5] * 4
+    assert a.ipw_value(arm, y, p, "x") == 2.0  # = trung bình y của nhóm x
+
+
+def test_real_data_checks():
+    df = a.load()
+    assert df["has_cart"].sum() == 2789 and df.query("arm == 'control'")["has_cart"].sum() == 459
+    assert set(df["loyalty_tier"]) == {"None", "Bronze", "Silver", "Gold"}
+    assert df.loc[df["new_customer"] == 0, ["R", "F", "M"]].isin([1, 2, 3, 4, 5]).all().all()
+    d = a.decompose(df)
+    assert np.allclose(d["from_more_carts"] + d["from_cart_to_purchase"], d["delta_conv"])
+    e = a.economics(df)
+    assert np.allclose(e["incr_profit_net"], e["incr_profit_pre_mkt"] - e["cost_per_customer"])
+    # ROMI dùng lợi nhuận TRƯỚC chi phí marketing (không trừ chi phí hai lần)
+    assert np.isclose(e.loc["paid_social", "romi"], e.loc["paid_social", "incr_profit_pre_mkt"] / 0.68)
+    # Phân khúc RFM không phụ thuộc thứ tự dòng
+    shuffled = a.rfm(df.drop(columns=["R", "F", "M", "rfm_segment"]).sample(frac=1, random_state=1))
+    assert shuffled.set_index("customer_id")["rfm_segment"].equals(
+        df.set_index("customer_id")["rfm_segment"].loc[shuffled["customer_id"]])

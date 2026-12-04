@@ -1,0 +1,227 @@
+
+=== B2. Phễu theo nhóm chiến dịch ===
+                    customers  not_bounced  with_cart  purchased  abandoned  abandon_rate
+arm                                                                                      
+control                  1947         1188        459        138        321        0.6993
+discount_10              1978         1357        577        287        290        0.5026
+generic_email            1947         1271        542        200        342        0.6310
+paid_social              2078         1390        606        250        356        0.5875
+personalised_email       2050         1408        605        292        313        0.5174
+TOTAL                   10000         6614       2789       1167       1622        0.5816
+
+=== B3. Tỷ lệ bỏ giỏ nền theo nhóm con (đối chứng) ===
+              variable               level    n  abandon_rate
+0         loyalty_tier              Bronze  112        0.7143
+1         loyalty_tier                Gold   58        0.6034
+2         loyalty_tier                None  191        0.7696
+3         loyalty_tier              Silver   98        0.6020
+0         new_customer                   0  428        0.6986
+1         new_customer                   1   31        0.7097
+0          device_type             Desktop  144        0.7153
+1          device_type              Mobile  272        0.7022
+2          device_type              Tablet   43        0.6279
+0       traffic_source              Direct   90        0.7333
+1       traffic_source      Organic Search  130        0.6923
+2       traffic_source         Paid Search  102        0.6667
+3       traffic_source            Referral   48        0.6042
+4       traffic_source              Social   89        0.7640
+0            age_group               18-24   63        0.6667
+1            age_group               25-34  131        0.7176
+2            age_group               35-44  112        0.7054
+3            age_group               45-54   98        0.6837
+4            age_group                 55+   55        0.7091
+0               region              London  113        0.6814
+1               region            Midlands   93        0.6882
+2               region               North   92        0.7065
+3               region            Scotland   43        0.7209
+4               region               South   88        0.6818
+5               region               Wales   30        0.8000
+0   preferred_category              Beauty   71        0.7042
+1   preferred_category         Electronics  109        0.6789
+2   preferred_category             Fashion  132        0.7576
+3   preferred_category                Home   89        0.6404
+4   preferred_category              Sports   58        0.6897
+0          rfm_segment             At risk  105        0.6571
+1          rfm_segment           Champions   47        0.5957
+2          rfm_segment         Hibernating   75        0.7600
+3          rfm_segment               Loyal   41        0.8293
+4          rfm_segment      Need attention   54        0.7963
+5          rfm_segment     Never purchased   31        0.7097
+6          rfm_segment  Potential loyalist  106        0.6415
+0                month                   1   37        0.6216
+1                month                   2   46        0.6957
+2                month                   3   42        0.6429
+3                month                   4   33        0.7576
+4                month                   5   39        0.7179
+5                month                   6   33        0.7879
+6                month                   7   37        0.6486
+7                month                   8   35        0.7143
+8                month                   9   44        0.7500
+9                month                  10   44        0.6591
+10               month                  11   34        0.7353
+11               month                  12   35        0.6857
+
+=== B3. Chi-square + Cramér's V + Holm ===
+             variable    chi2  dof      p  cramers_v  p_holm
+0        loyalty_tier 11.5565    3 0.0091     0.1587  0.0816
+1        new_customer  0.0000    1 1.0000     0.0000  1.0000
+2         device_type  1.2281    2 0.5411     0.0517  1.0000
+3      traffic_source  4.8831    4 0.2995     0.1031  1.0000
+4           age_group  0.6852    4 0.9531     0.0386  1.0000
+5              region  1.9199    5 0.8601     0.0647  1.0000
+6  preferred_category  3.8476    4 0.4270     0.0916  1.0000
+7         rfm_segment 12.0085    6 0.0618     0.1617  0.4942
+8               month  5.1353   11 0.9244     0.1058  1.0000
+
+=== B4. Cân bằng: |SMD| lớn nhất mỗi nhóm (yêu cầu < 0,1) ===
+                    max_abs_smd  balanced
+generic_email            0.0672      True
+personalised_email       0.0536      True
+paid_social              0.0805      True
+discount_10              0.0858      True
+
+=== B5. Tác động chiến dịch (OLS, HC3, kiểm soát hồ sơ, Holm theo từng chỉ tiêu) ===
+                   outcome                 arm  effect     se  ci_low  ci_high      p  p_holm
+0                 has_cart       generic_email  0.0419 0.0139  0.0147   0.0692 0.0026  0.0026
+1                 has_cart  personalised_email  0.0593 0.0139  0.0321   0.0865 0.0000  0.0001
+2                 has_cart         paid_social  0.0553 0.0138  0.0282   0.0824 0.0001  0.0001
+3                 has_cart         discount_10  0.0580 0.0140  0.0306   0.0855 0.0000  0.0001
+4                converted       generic_email  0.0316 0.0090  0.0141   0.0491 0.0004  0.0004
+5                converted  personalised_email  0.0715 0.0096  0.0527   0.0904 0.0000  0.0000
+6                converted         paid_social  0.0490 0.0092  0.0310   0.0671 0.0000  0.0000
+7                converted         discount_10  0.0756 0.0098  0.0563   0.0948 0.0000  0.0000
+8         gross_profit_gbp       generic_email  0.5936 0.3483 -0.0890   1.2761 0.0883  0.0883
+9         gross_profit_gbp  personalised_email  2.5944 0.4234  1.7645   3.4244 0.0000  0.0000
+10        gross_profit_gbp         paid_social  0.8361 0.3859  0.0798   1.5923 0.0303  0.0613
+11        gross_profit_gbp         discount_10  0.7580 0.3270  0.1171   1.3989 0.0204  0.0613
+12  future_90d_revenue_gbp       generic_email  1.4774 1.0770 -0.6334   3.5882 0.1701  0.3402
+13  future_90d_revenue_gbp  personalised_email  4.6043 1.2857  2.0843   7.1243 0.0003  0.0014
+14  future_90d_revenue_gbp         paid_social  2.2168 1.0611  0.1371   4.2964 0.0367  0.1101
+15  future_90d_revenue_gbp         discount_10  1.4442 1.1491 -0.8081   3.6965 0.2088  0.3402
+
+=== B5. Tách mức tăng tỷ lệ mua ===
+                    cart_rate  conv_rate  conv_given_cart  delta_conv  from_more_carts  from_cart_to_purchase  share_from_carts
+arm                                                                                                                            
+control                0.2357     0.0709           0.3007      0.0000           0.0000                 0.0000               NaN
+discount_10            0.2917     0.1451           0.4974      0.0742           0.0168                 0.0574            0.2267
+generic_email          0.2784     0.1027           0.3690      0.0318           0.0128                 0.0190            0.4025
+paid_social            0.2916     0.1203           0.4125      0.0494           0.0168                 0.0326            0.3399
+personalised_email     0.2951     0.1424           0.4826      0.0716           0.0179                 0.0537            0.2495
+
+=== B6. Hiệu quả kinh tế (£/khách; ROMI = LN tăng thêm trước CP marketing / CP) ===
+                       n  cost_per_customer  profit  profit_pre_mkt  revenue_90d  incr_profit_pre_mkt  incr_profit_net    romi  incr_revenue_90d  incr_revenue_90d_per_gbp
+arm                                                                                                                                                                       
+personalised_email  2050             0.0700  5.0631          5.1331      17.0720               2.6580           2.5880 37.9713            4.5672                   65.2457
+paid_social         2078             0.6800  3.3091          3.9891      14.6971               1.5140           0.8340  2.2265            2.1924                    3.2241
+discount_10         1978             0.0800  3.1778          3.2578      13.8219               0.7827           0.7027  9.7843            1.3171                   16.4638
+generic_email       1947             0.0400  3.0531          3.0931      14.0082               0.6180           0.5780 15.4501            1.5034                   37.5851
+control             1947             0.0000  2.4751          2.4751      12.5048               0.0000           0.0000     NaN            0.0000                       NaN
+
+=== B7. Kiểm định tương tác chiến dịch x nhóm con ===
+            outcome     moderator  df  wald_chi2      p  p_holm  significant
+0  gross_profit_gbp  loyalty_tier  12     8.5551 0.7404  1.0000        False
+1  gross_profit_gbp   device_type   8    13.6853 0.0903  0.3614        False
+2  gross_profit_gbp  new_customer   4     0.6126 0.9617  1.0000        False
+3  gross_profit_gbp   rfm_segment  24    23.5170 0.4895  1.0000        False
+4         converted  loyalty_tier  12    10.5536 0.5675  1.0000        False
+5         converted   device_type   8    12.6757 0.1235  0.4940        False
+6         converted  new_customer   4     3.4981 0.4782  1.0000        False
+7         converted   rfm_segment  24    24.3313 0.4428  1.0000        False
+
+=== B7. Lợi nhuận tăng thêm so với đối chứng theo loyalty_tier ===
+arm           generic_email  personalised_email  paid_social  discount_10     n
+loyalty_tier                                                                   
+Bronze               1.0291              3.5833       0.8672       0.4825  2556
+Gold                 0.1768              2.0652       1.9484       1.0749   879
+None                 0.3879              1.7509       0.6673       0.8792  4773
+Silver               0.5593              3.6906       0.5984       0.4845  1792
+
+=== B7. Lợi nhuận tăng thêm so với đối chứng theo device_type ===
+arm          generic_email  personalised_email  paid_social  discount_10     n
+device_type                                                                   
+Desktop             1.9093              3.9166       1.0246       1.0046  3049
+Mobile              0.1030              2.2214       0.7533       0.8755  6137
+Tablet             -0.7518              0.5341       0.7429      -1.7521   814
+
+=== B7. Lợi nhuận tăng thêm so với đối chứng theo new_customer ===
+arm           generic_email  personalised_email  paid_social  discount_10     n
+new_customer                                                                   
+0                    0.6124              2.5376       0.8800       0.7400  9114
+1                    0.1708              3.1214       0.3968       0.3412   886
+
+=== B7. Lợi nhuận tăng thêm so với đối chứng theo rfm_segment ===
+arm                 generic_email  personalised_email  paid_social  discount_10     n
+rfm_segment                                                                          
+At risk                    1.0870              2.3571       1.2737       0.5872  1897
+Champions                 -0.2942              4.1062      -0.7101       0.0517  1002
+Hibernating                0.3148              3.6993       1.7306       1.6622  1729
+Loyal                      3.7988              1.8934       1.9309       2.1196   805
+Need attention             0.4476              2.0343       1.7162       0.8655  1251
+Never purchased            0.1708              3.1214       0.3968       0.3412   886
+Potential loyalist        -0.2980              1.6115      -0.2769      -0.1657  2430
+
+=== B8. Hồi quy logistic bỏ giỏ: odds ratio ===
+                                                    odds_ratio  ci_low  ci_high      p
+C(arm, Treatment('control'))[T.discount_10]             0.5970  0.4506   0.7908 0.0003
+C(arm, Treatment('control'))[T.generic_email]           1.0135  0.7632   1.3459 0.9261
+C(arm, Treatment('control'))[T.paid_social]             0.7897  0.6005   1.0385 0.0911
+C(arm, Treatment('control'))[T.personalised_email]      0.6275  0.4761   0.8272 0.0009
+C(region)[T.Midlands]                                   0.9195  0.7145   1.1833 0.5141
+C(region)[T.North]                                      0.9219  0.7226   1.1760 0.5126
+C(region)[T.Scotland]                                   0.7271  0.5395   0.9799 0.0363
+C(region)[T.South]                                      0.8836  0.6968   1.1204 0.3070
+C(region)[T.Wales]                                      1.2743  0.8785   1.8482 0.2015
+C(age_group)[T.25-34]                                   0.8406  0.6483   1.0899 0.1901
+C(age_group)[T.35-44]                                   0.7119  0.5458   0.9286 0.0122
+C(age_group)[T.45-54]                                   0.8504  0.6444   1.1222 0.2522
+C(age_group)[T.55+]                                     0.9628  0.7119   1.3020 0.8055
+C(device_type)[T.Mobile]                                0.8782  0.7336   1.0513 0.1571
+C(device_type)[T.Tablet]                                0.7520  0.5511   1.0260 0.0722
+C(traffic_source)[T.Organic Search]                     0.9395  0.7456   1.1839 0.5970
+C(traffic_source)[T.Paid Search]                        0.8929  0.6946   1.1478 0.3767
+C(traffic_source)[T.Referral]                           0.9010  0.6605   1.2291 0.5105
+C(traffic_source)[T.Social]                             0.9296  0.7130   1.2120 0.5895
+C(loyalty_tier)[T.Gold]                                 0.9078  0.6855   1.2021 0.4994
+C(loyalty_tier)[T.None]                                 1.0403  0.8454   1.2802 0.7088
+C(loyalty_tier)[T.Silver]                               0.8447  0.6696   1.0655 0.1542
+C(preferred_category)[T.Electronics]                    1.1403  0.8800   1.4778 0.3207
+C(preferred_category)[T.Fashion]                        1.1558  0.9072   1.4725 0.2412
+C(preferred_category)[T.Home]                           0.9346  0.7215   1.2107 0.6086
+C(preferred_category)[T.Sports]                         0.9664  0.7260   1.2864 0.8148
+customer_tenure_months                                  0.9983  0.9917   1.0050 0.6229
+previous_purchases                                      1.0035  0.9316   1.0810 0.9261
+recency_days                                            1.0006  0.9987   1.0025 0.5691
+new_customer                                            0.9265  0.6400   1.3412 0.6857
+historical_spend_gbp                                    0.9996  0.9985   1.0008 0.5135
+campaign_clicked                                        0.7982  0.6492   0.9816 0.0326
+pages_viewed                                            0.9981  0.9292   1.0721 0.9592
+product_views                                           0.8272  0.7498   0.9126 0.0002
+session_duration_min                                    0.9413  0.9105   0.9731 0.0004
+
+=== B8. Độ ổn định / khái quát hóa ===
+           metric     value
+0     cv_auc_mean    0.6579
+1       cv_auc_sd    0.0200
+2  time_split_auc    0.6434
+3               n 2789.0000
+4    abandon_rate    0.5816
+5       pseudo_r2    0.0775
+
+=== B9. Phân khúc RFM: bỏ giỏ nền + lợi nhuận tăng thêm theo chiến dịch ===
+arm                 control_abandon_rate  generic_email  personalised_email  paid_social  discount_10     n
+rfm_segment                                                                                                
+At risk                           0.6571         1.0870              2.3571       1.2737       0.5872  1897
+Champions                         0.5957        -0.2942              4.1062      -0.7101       0.0517  1002
+Hibernating                       0.7600         0.3148              3.6993       1.7306       1.6622  1729
+Loyal                             0.8293         3.7988              1.8934       1.9309       2.1196   805
+Need attention                    0.7963         0.4476              2.0343       1.7162       0.8655  1251
+Never purchased                   0.7097         0.1708              3.1214       0.3968       0.3412   886
+Potential loyalist                0.6415        -0.2980              1.6115      -0.2769      -0.1657  2430
+
+=== B10. Nhắm theo nhóm con vs chiến dịch tốt nhất cho tất cả (IPW, 200 lần chia 50/50) ===
+              interaction_significant  baseline_best_arm  targeted    gain  gain_sd  win_share                                                                                                                                                                                                                                                    rule_full_data
+moderator                                                                                                                                                                                                                                                                                                                                                       
+device_type                     False             5.1232    4.9527 -0.1705   0.3500     0.0700                                                                                                                                                                        {'Desktop': 'personalised_email', 'Mobile': 'personalised_email', 'Tablet': 'paid_social'}
+loyalty_tier                    False             5.1232    4.9134 -0.2098   0.3720     0.0500                                                                                                                                      {'Bronze': 'personalised_email', 'Gold': 'personalised_email', 'None': 'personalised_email', 'Silver': 'personalised_email'}
+new_customer                    False             5.1232    5.0970 -0.0262   0.1217     0.0000                                                                                                                                                                                                                {0: 'personalised_email', 1: 'personalised_email'}
+rfm_segment                     False             5.1232    4.7830 -0.3402   0.4576     0.2700  {'At risk': 'personalised_email', 'Champions': 'personalised_email', 'Hibernating': 'personalised_email', 'Loyal': 'generic_email', 'Need attention': 'personalised_email', 'Never purchased': 'personalised_email', 'Potential loyalist': 'personalised_email'}
