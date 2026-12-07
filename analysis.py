@@ -4,6 +4,7 @@ Chạy: python analysis.py  -> bảng in ra màn hình, lưu CSV + summary.txt v
 """
 from pathlib import Path
 
+import matplotlib
 import numpy as np
 import pandas as pd
 import statsmodels.formula.api as smf
@@ -15,6 +16,9 @@ from sklearn.model_selection import RepeatedStratifiedKFold, cross_val_score
 from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import OneHotEncoder, StandardScaler
 from statsmodels.stats.multitest import multipletests
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).parent
 DATA = ROOT / "data" / "NovaRetail_Dataset_v1.0.csv"
@@ -31,6 +35,11 @@ COVARS = " + ".join([f"C({c})" for c in CAT] + NUM)
 TREAT = "C(arm, Treatment('control'))"
 SESSION = ["campaign_clicked", "pages_viewed", "product_views", "session_duration_min"]
 MODERATORS = ["loyalty_tier", "device_type", "new_customer", "rfm_segment"]
+ARM_LABELS = {"control": "Đối chứng", "generic_email": "Email thường",
+              "personalised_email": "Email cá nhân hóa", "paid_social": "Quảng cáo MXH",
+              "discount_10": "Giảm giá 10%"}
+ARM_COLORS = {"control": "#6B7280", "generic_email": "#2563EB", "personalised_email": "#059669",
+              "paid_social": "#D97706", "discount_10": "#7C3AED"}
 
 
 # ---------- Bước 1: chuẩn bị dữ liệu ----------
@@ -241,6 +250,102 @@ def targeting(df, moderators, n_splits=200, y="gross_profit_gbp"):
     return out
 
 
+def save_funnel_chart(funnel_table, out):
+    stages = ["customers", "not_bounced", "with_cart", "purchased"]
+    labels = ["Tổng khách", "Không thoát", "Có giỏ", "Mua hàng"]
+    levels = np.arange(len(stages))
+    counts = funnel_table.loc["TOTAL", stages]
+    rates = 100 * counts / counts["customers"]
+    fig, ax = plt.subplots(figsize=(7, 4.2), dpi=150, constrained_layout=True)
+    ax.barh(levels, rates, left=-rates / 2, height=0.44,
+            color=["#BFDBFE", "#60A5FA", "#2563EB", "#1E3A8A"])
+    for level, count, rate in zip(levels, counts, rates):
+        count_label = f"{count:,.0f}".replace(",", ".")
+        rate_label = f"{rate:.1f}".replace(".", ",").removesuffix(",0")
+        ax.text(0, level + 0.27, f"{count_label} khách ({rate_label}%)", ha="center", va="top", fontsize=10)
+    ax.set(title="Phễu chuyển đổi tổng thể", xlim=(-54, 54), ylim=(len(stages) - 0.4, -0.45),
+           xticks=[], yticks=levels, yticklabels=labels)
+    ax.grid(False)
+    ax.tick_params(axis="y", length=0)
+    for spine in ax.spines.values():
+        spine.set_visible(False)
+    fig.savefig(out / "02_funnel.svg", metadata={"Date": None})
+    fig.savefig(out / "02_funnel.png")
+    plt.close(fig)
+
+
+def save_financial_chart(effects, out):
+    outcomes = {"gross_profit_gbp": "Lợi nhuận ròng", "future_90d_revenue_gbp": "Doanh thu 90 ngày"}
+    data = effects[effects["outcome"].isin(outcomes)]
+    arms = data[data["outcome"] == "gross_profit_gbp"].sort_values("effect", ascending=False)["arm"]
+    levels = np.arange(len(arms))
+    fig, axes = plt.subplots(2, 1, figsize=(9, 6.5), dpi=150, sharex=True, constrained_layout=True)
+    fig.suptitle("Tác động tài chính so với đối chứng\nKTC 95% chưa hiệu chỉnh · * p Holm < 0,05")
+    for ax, (outcome, title) in zip(axes, outcomes.items()):
+        rows = data[data["outcome"] == outcome].set_index("arm").loc[arms]
+        estimates = rows["effect"]
+        significant = rows["p_holm"] < 0.05
+        ax.barh(levels, estimates, height=0.48, color=np.where(significant, "#2563EB", "#CBD5E1"))
+        ax.errorbar(estimates, levels, xerr=[estimates - rows["ci_low"], rows["ci_high"] - estimates],
+                    fmt="o", markersize=3, color="#1E293B", capsize=3, linewidth=1.2)
+        for level, effect, sig in zip(levels, estimates, significant):
+            label = f"{effect:+.2f}".replace(".", ",") + (" *" if sig else "")
+            ax.text(1.02, level, label, transform=ax.get_yaxis_transform(), va="center")
+        ax.axvline(0, color="#64748B", linewidth=1)
+        ax.set(title=title, yticks=levels, yticklabels=[ARM_LABELS[a] for a in arms],
+               ylim=(len(arms) - 0.5, -0.5))
+        ax.grid(False)
+        ax.grid(axis="x", alpha=0.2)
+        ax.set_axisbelow(True)
+        ax.tick_params(axis="y", length=0)
+        ax.spines[["top", "right", "left"]].set_visible(False)
+    axes[-1].set_xlabel("Tác động đã điều chỉnh (£/khách)")
+    fig.savefig(out / "05_financial_effects.svg", metadata={"Date": None})
+    fig.savefig(out / "05_financial_effects.png")
+    plt.close(fig)
+
+
+def save_charts(funnel_table, effects, decomposition, economic, out):
+    """Lưu bốn biểu đồ quyết định chính dưới dạng SVG, không làm thay đổi bảng phân tích."""
+    out.mkdir(parents=True, exist_ok=True)
+    treated_labels = [ARM_LABELS[a] for a in TREATED]
+    style = {"font.family": "DejaVu Sans", "axes.spines.top": False, "axes.spines.right": False,
+             "axes.grid": True, "axes.axisbelow": True, "grid.alpha": 0.2, "figure.dpi": 120}
+
+    with plt.rc_context(style):
+        save_funnel_chart(funnel_table, out)
+
+        save_financial_chart(effects, out)
+
+        d = decomposition.loc[TREATED]
+        carts = d["from_more_carts"] * 100
+        checkout = d["from_cart_to_purchase"] * 100
+        fig, ax = plt.subplots(figsize=(9, 5), constrained_layout=True)
+        ax.bar(treated_labels, carts, label="Từ thêm giỏ nhiều hơn", color="#60A5FA")
+        ax.bar(treated_labels, checkout, bottom=carts, label="Từ giỏ đến mua tốt hơn", color="#059669")
+        for i, total in enumerate((carts + checkout).to_numpy()):
+            ax.text(i, total + 0.15, f"{total:.1f}", ha="center", va="bottom")
+        ax.set(title="Nguồn tạo ra mức tăng chuyển đổi", ylabel="Mức tăng tỷ lệ mua (điểm %)")
+        ax.tick_params(axis="x", rotation=12)
+        ax.legend(frameon=False)
+        fig.savefig(out / "05_conversion_decomposition.svg", metadata={"Date": None})
+        fig.savefig(out / "05_conversion_decomposition.png")
+        plt.close(fig)
+
+        d = economic.loc[TREATED]
+        fig, ax = plt.subplots(figsize=(8, 5), constrained_layout=True)
+        for i, arm in enumerate(TREATED):
+            x, y = d.loc[arm, ["cost_per_customer", "incr_profit_net"]]
+            ax.scatter(x, y, s=80, color=ARM_COLORS[arm])
+            ax.annotate(ARM_LABELS[arm], (x, y), xytext=(6, 7 if i % 2 else -13), textcoords="offset points")
+        ax.axhline(0, color="#6B7280", linewidth=1)
+        ax.set(title="Chi phí và lợi nhuận ròng tăng thêm", xlabel="Chi phí marketing (£/khách)",
+               ylabel="Lợi nhuận ròng tăng thêm (£/khách)")
+        fig.savefig(out / "06_economics.svg", metadata={"Date": None})
+        fig.savefig(out / "06_economics.png")
+        plt.close(fig)
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     df = load()
@@ -253,16 +358,21 @@ def main():
         print(text)
         lines.append(text)
 
-    show("B2. Phễu theo nhóm chiến dịch", funnel(df), "02_funnel")
+    funnel_table = funnel(df)
+    show("B2. Phễu theo nhóm chiến dịch", funnel_table, "02_funnel")
     rates, tests = baseline_subgroups(df)
     show("B3. Tỷ lệ bỏ giỏ nền theo nhóm con (đối chứng)", rates, "03_baseline_rates")
     show("B3. Chi-square + Cramér's V + Holm", tests, "03_chi_square")
     smd, bal = balance(df)
     smd.to_csv(OUT / "04_smd_full.csv", encoding="utf-8-sig")
     show("B4. Cân bằng: |SMD| lớn nhất mỗi nhóm (yêu cầu < 0,1)", bal, "04_balance")
-    show("B5. Tác động chiến dịch (OLS, HC3, kiểm soát hồ sơ, Holm theo từng chỉ tiêu)", campaign_effects(df), "05_effects")
-    show("B5. Tách mức tăng tỷ lệ mua", decompose(df), "05_decomposition")
-    show("B6. Hiệu quả kinh tế (£/khách; ROMI = LN tăng thêm trước CP marketing / CP)", economics(df), "06_economics")
+    effects = campaign_effects(df)
+    decomposition = decompose(df)
+    economic = economics(df)
+    show("B5. Tác động chiến dịch (OLS, HC3, kiểm soát hồ sơ, Holm theo từng chỉ tiêu)", effects, "05_effects")
+    show("B5. Tách mức tăng tỷ lệ mua", decomposition, "05_decomposition")
+    show("B6. Hiệu quả kinh tế (£/khách; ROMI = LN tăng thêm trước CP marketing / CP)", economic, "06_economics")
+    save_charts(funnel_table, effects, decomposition, economic, OUT / "charts")
     inter = interactions(df)
     show("B7. Kiểm định tương tác chiến dịch x nhóm con", inter, "07_interactions")
     for m in MODERATORS:
