@@ -9,7 +9,7 @@ def test_ipw_recovers_arm_mean():
     assert a.ipw_value(arm, y, p, "x") == 2.0  # = trung bình y của nhóm x
 
 
-def test_real_data_checks():
+def test_real_data_checks(tmp_path):
     df = a.load()
     assert df["has_cart"].sum() == 2789 and df.query("arm == 'control'")["has_cart"].sum() == 459
     assert set(df["loyalty_tier"]) == {"None", "Bronze", "Silver", "Gold"}
@@ -24,3 +24,9 @@ def test_real_data_checks():
     shuffled = a.rfm(df.drop(columns=["R", "F", "M", "rfm_segment"]).sample(frac=1, random_state=1))
     assert shuffled.set_index("customer_id")["rfm_segment"].equals(
         df.set_index("customer_id")["rfm_segment"].loc[shuffled["customer_id"]])
+    a.save_charts(a.funnel(df), a.campaign_effects(df), d, e, tmp_path)
+    assert {p.name for p in tmp_path.iterdir()} == {
+        f"{name}.{ext}"
+        for name in ["02_funnel", "05_financial_effects", "05_conversion_decomposition", "06_economics"]
+        for ext in ["svg", "png"]
+    }

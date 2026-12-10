@@ -1,5 +1,5 @@
 
-=== B2. Phễu theo nhóm chiến dịch ===
+=== B2. Phễu toàn bộ mẫu và theo nhóm chiến dịch ===
                     customers  not_bounced  with_cart  purchased  abandoned  abandon_rate
 arm                                                                                      
 control                  1947         1188        459        138        321        0.6993
@@ -99,7 +99,7 @@ discount_10              0.0858      True
 14  future_90d_revenue_gbp         paid_social  2.2168 1.0611  0.1371   4.2964 0.0367  0.1101
 15  future_90d_revenue_gbp         discount_10  1.4442 1.1491 -0.8081   3.6965 0.2088  0.3402
 
-=== B5. Tách mức tăng tỷ lệ mua ===
+=== B5. Phân rã mô tả mức tăng tỷ lệ mua ===
                     cart_rate  conv_rate  conv_given_cart  delta_conv  from_more_carts  from_cart_to_purchase  share_from_carts
 arm                                                                                                                            
 control                0.2357     0.0709           0.3007      0.0000           0.0000                 0.0000               NaN
@@ -128,7 +128,7 @@ control             1947             0.0000  2.4751          2.4751      12.5048
 6         converted  new_customer   4     3.4981 0.4782  1.0000        False
 7         converted   rfm_segment  24    24.3313 0.4428  1.0000        False
 
-=== B7. Lợi nhuận tăng thêm so với đối chứng theo loyalty_tier ===
+=== B7. Chênh lệch lợi nhuận mô tả so với đối chứng theo loyalty_tier ===
 arm           generic_email  personalised_email  paid_social  discount_10     n
 loyalty_tier                                                                   
 Bronze               1.0291              3.5833       0.8672       0.4825  2556
@@ -136,20 +136,20 @@ Gold                 0.1768              2.0652       1.9484       1.0749   879
 None                 0.3879              1.7509       0.6673       0.8792  4773
 Silver               0.5593              3.6906       0.5984       0.4845  1792
 
-=== B7. Lợi nhuận tăng thêm so với đối chứng theo device_type ===
+=== B7. Chênh lệch lợi nhuận mô tả so với đối chứng theo device_type ===
 arm          generic_email  personalised_email  paid_social  discount_10     n
 device_type                                                                   
 Desktop             1.9093              3.9166       1.0246       1.0046  3049
 Mobile              0.1030              2.2214       0.7533       0.8755  6137
 Tablet             -0.7518              0.5341       0.7429      -1.7521   814
 
-=== B7. Lợi nhuận tăng thêm so với đối chứng theo new_customer ===
+=== B7. Chênh lệch lợi nhuận mô tả so với đối chứng theo new_customer ===
 arm           generic_email  personalised_email  paid_social  discount_10     n
 new_customer                                                                   
 0                    0.6124              2.5376       0.8800       0.7400  9114
 1                    0.1708              3.1214       0.3968       0.3412   886
 
-=== B7. Lợi nhuận tăng thêm so với đối chứng theo rfm_segment ===
+=== B7. Chênh lệch lợi nhuận mô tả so với đối chứng theo rfm_segment ===
 arm                 generic_email  personalised_email  paid_social  discount_10     n
 rfm_segment                                                                          
 At risk                    1.0870              2.3571       1.2737       0.5872  1897
@@ -159,6 +159,17 @@ Loyal                      3.7988              1.8934       1.9309       2.1196 
 Need attention             0.4476              2.0343       1.7162       0.8655  1251
 Never purchased            0.1708              3.1214       0.3968       0.3412   886
 Potential loyalist        -0.2980              1.6115      -0.2769      -0.1657  2430
+
+=== B7. Mô tả theo RFM: bỏ giỏ nền và chênh lệch lợi nhuận theo chiến dịch ===
+arm                 control_abandon_rate  generic_email  personalised_email  paid_social  discount_10     n
+rfm_segment
+At risk                           0.6571         1.0870              2.3571       1.2737       0.5872  1897
+Champions                         0.5957        -0.2942              4.1062      -0.7101       0.0517  1002
+Hibernating                       0.7600         0.3148              3.6993       1.7306       1.6622  1729
+Loyal                             0.8293         3.7988              1.8934       1.9309       2.1196   805
+Need attention                    0.7963         0.4476              2.0343       1.7162       0.8655  1251
+Never purchased                   0.7097         0.1708              3.1214       0.3968       0.3412   886
+Potential loyalist                0.6415        -0.2980              1.6115      -0.2769      -0.1657  2430
 
 === B8. Hồi quy logistic bỏ giỏ: odds ratio ===
                                                     odds_ratio  ci_low  ci_high      p
@@ -207,18 +218,7 @@ session_duration_min                                    0.9413  0.9105   0.9731 
 4    abandon_rate    0.5816
 5       pseudo_r2    0.0775
 
-=== B9. Phân khúc RFM: bỏ giỏ nền + lợi nhuận tăng thêm theo chiến dịch ===
-arm                 control_abandon_rate  generic_email  personalised_email  paid_social  discount_10     n
-rfm_segment                                                                                                
-At risk                           0.6571         1.0870              2.3571       1.2737       0.5872  1897
-Champions                         0.5957        -0.2942              4.1062      -0.7101       0.0517  1002
-Hibernating                       0.7600         0.3148              3.6993       1.7306       1.6622  1729
-Loyal                             0.8293         3.7988              1.8934       1.9309       2.1196   805
-Need attention                    0.7963         0.4476              2.0343       1.7162       0.8655  1251
-Never purchased                   0.7097         0.1708              3.1214       0.3968       0.3412   886
-Potential loyalist                0.6415        -0.2980              1.6115      -0.2769      -0.1657  2430
-
-=== B10. Nhắm theo nhóm con vs chiến dịch tốt nhất cho tất cả (IPW, 200 lần chia 50/50) ===
+=== B9. Đánh giá phương án chọn chiến dịch (IPW ngoài mẫu, 200 lần chia ngẫu nhiên) ===
               interaction_significant  baseline_best_arm  targeted    gain  gain_sd  win_share                                                                                                                                                                                                                                                    rule_full_data
 moderator                                                                                                                                                                                                                                                                                                                                                       
 device_type                     False             5.1232    4.9527 -0.1705   0.3500     0.0700                                                                                                                                                                        {'Desktop': 'personalised_email', 'Mobile': 'personalised_email', 'Tablet': 'paid_social'}

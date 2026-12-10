@@ -36,7 +36,7 @@ Ponytail yêu cầu agent viết ít code nhất mà vẫn giải quyết trọn
 
 ```
 cart_abandonment/
-├── analysis.py          # 10 bước của thuyết minh, mỗi bước một hàm
+├── analysis.py          # Quy trình phân tích 9 bước
 ├── test_analysis.py     # các kiểm tra tự động
 ├── AGENTS.md            # quy tắc ponytail rút gọn
 ├── data/                # CSV, README, từ điển dữ liệu
@@ -47,16 +47,15 @@ Chạy phân tích: `python analysis.py`. Chạy test: `python -m pytest -q`. Ch
 
 | Bước | Hàm | Phương pháp |
 |---|---|---|
-| 1. Chuẩn bị | `load` | Đọc ngày dạng ngày/tháng/năm; giữ "None" là một hạng thành viên; mã 999 nghĩa là khách mới; tạo `has_cart`, `abandoned`, `month`, `profit_pre_mkt` |
-| 2. Phễu | `funnel` | Số khách, số khách không thoát nhanh, có giỏ, mua, bỏ giỏ theo nhóm chiến dịch |
-| 3. Nhóm con | `baseline_subgroups` | Chi-square + Cramér's V + Holm, chỉ trong nhóm đối chứng |
-| 4. Cân bằng | `balance` | SMD từng chiến dịch so với đối chứng, ngưỡng 0,1 |
-| 5. Tác động | `campaign_effects`, `decompose` | OLS có biến kiểm soát, sai số chuẩn HC3, Holm; tách mức tăng tỷ lệ mua thành 2 nguồn |
-| 6. Kinh tế | `economics` | Chi phí/khách, lợi nhuận tăng thêm, ROMI, doanh thu 90 ngày |
-| 7. Tương tác | `interactions` | Kiểm định Wald chung cho các hệ số tương tác, Holm |
-| 8. Mô hình | `abandonment_model` | Hồi quy logistic (odds ratio); AUC qua kiểm định chéo 5 phần × 10 lần; huấn luyện T1–T9, kiểm tra T10–T12 |
-| 9. RFM | `rfm`, `segments` | Điểm 1–5 theo phân vị, 6 phân khúc + nhóm "chưa từng mua" |
-| 10. Nhắm đối tượng | `targeting` | Chọn quy tắc trên 50% dữ liệu, chấm điểm bằng IPW trên 50% còn lại, lặp 200 lần |
+| 1. Chuẩn bị dữ liệu | `load`, `rfm` | Xử lý ngày, nhãn `None` và mã `999`. Tạo biến phân tích, chấm điểm RFM từ 1 đến 5 cho khách đã từng mua và gán nhãn riêng cho khách chưa từng mua. |
+| 2. Phân tích phễu | `funnel` | Thống kê khách không thoát nhanh, thêm giỏ, mua và tỷ lệ bỏ giỏ trên toàn bộ mẫu và theo chiến dịch. |
+| 3. Phân tích bỏ giỏ nền | `baseline_subgroups` | Chi-square, Cramér’s V và Holm trên khách có giỏ thuộc nhóm đối chứng. |
+| 4. Kiểm tra cân bằng | `balance` | SMD từng chiến dịch so với đối chứng, với ngưỡng \|SMD\| < 0,1. |
+| 5. Tác động chiến dịch | `campaign_effects`, `decompose` | OLS có biến kiểm soát và sai số chuẩn HC3. Hiệu chỉnh Holm theo từng chỉ tiêu và phân rã mô tả mức tăng tỷ lệ mua. |
+| 6. Hiệu quả kinh tế | `economics` | Chi phí mỗi khách, lợi nhuận ròng tăng thêm, ROMI tính từ lợi nhuận tăng thêm trước chi phí tiếp thị và doanh thu 90 ngày tăng thêm. |
+| 7. Tác động theo nhóm khách | `interactions`, `effect_by_level`, `segments` | Kiểm định Wald cho tương tác với hạng thành viên, thiết bị, khách mới/cũ và RFM, có hiệu chỉnh Holm. Tổng hợp chênh lệch lợi nhuận mô tả theo nhóm và tỷ lệ bỏ giỏ nền theo RFM. |
+| 8. Mô hình bỏ giỏ | `abandonment_model` | Hồi quy logistic trên khách có giỏ. Đánh giá AUC qua kiểm định chéo 5 phần × 10 lần và trên T10–T12 sau khi huấn luyện bằng T1–T9. |
+| 9. Đánh giá phương án chọn chiến dịch | `targeting` | So sánh chọn theo nhóm với chọn một chiến dịch chung. Chọn phương án trên khoảng một nửa mẫu và đánh giá bằng IPW trên mẫu giữ lại, lặp 200 lần. |
 
 ---
 
@@ -103,14 +102,14 @@ Sau hiệu chỉnh Holm, không biến nào có ý nghĩa. Gần nhất là hạ
 
 \* ROMI = lợi nhuận tăng thêm trước chi phí marketing ÷ chi phí, theo thuyết minh, nên hòa vốn là 1. Sách Marketing Metrics thường trừ chi phí ở tử số (hòa vốn là 0), tức là bằng ROMI ở đây trừ 1.
 
-### 2.6 Tác động theo nhóm con
+### 2.6 Tác động theo nhóm khách
 Không kiểm định tương tác nào có ý nghĩa, cho cả lợi nhuận lẫn tỷ lệ mua, với 4 biến: hạng thành viên, thiết bị, khách mới/cũ, phân khúc RFM. Theo quy tắc 5, chưa đủ căn cứ để nói nhóm khách nào phản ứng khác.
 
 ### 2.7 Mô hình bỏ giỏ (2.789 khách có giỏ)
 - AUC qua kiểm định chéo: **0,658 ± 0,020**. AUC khi kiểm tra trên quý 4: **0,643**. Mô hình ổn định, khả năng phân loại ở mức trung bình.
 - Các yếu tố gắn với **ít bỏ giỏ hơn**: giảm giá 10% (OR 0,60), email cá nhân hóa (OR 0,63), có nhấp vào chiến dịch (OR 0,80), xem nhiều sản phẩm hơn (OR 0,83 cho mỗi sản phẩm), phiên dài hơn (OR 0,94 cho mỗi phút).
 
-### 2.8 Nhắm đối tượng
+### 2.8 Đánh giá phương án chọn chiến dịch
 So với dùng email cá nhân hóa cho tất cả (lợi nhuận/khách khoảng £5,12, ước lượng bằng IPW), chọn chiến dịch theo nhóm khách đều **cho lợi nhuận thấp hơn** (chênh từ −£0,03 đến −£0,34/khách). Kết quả này khớp với việc không có tương tác nào có ý nghĩa.
 
 **Khuyến nghị:** dùng email cá nhân hóa cho toàn bộ khách. Đây là chiến dịch lợi nhuận cao nhất và rẻ.
@@ -122,7 +121,7 @@ So với dùng email cá nhân hóa cho tất cả (lợi nhuận/khách khoản
 | # | Mức độ | Phát hiện | Đã sửa |
 |---|---|---|---|
 | 1 | Phải sửa | Phân khúc RFM phụ thuộc thứ tự dòng trong CSV: xáo dòng thì 956 khách đổi phân khúc | Tính điểm bằng xếp hạng phần trăm, `np.ceil(s.rank(pct=True) * 5)`, để khách có cùng giá trị nhận cùng điểm |
-| 2 | Phải sửa | Bước 9 báo hiệu quả theo RFM mà không kiểm định tương tác | Thêm `rfm_segment` vào nhóm biến kiểm định tương tác (p = 0,49, không có ý nghĩa) |
+| 2 | Phải sửa | Bảng mô tả hiệu quả theo RFM thiếu kiểm định tương tác đi kèm | Thêm `rfm_segment` vào nhóm biến kiểm định tương tác ở bước 7 |
 | 3 | Nên sửa | Test không phát hiện được lỗi ROMI và lỗi RFM | Thêm kiểm tra công thức ROMI và kiểm tra phân khúc giữ nguyên khi xáo dòng |
 
 Reviewer cũng xác nhận các phần sau là đúng: định nghĩa bỏ giỏ và mẫu số, bước 3 chỉ dùng nhóm đối chứng, mô hình không dùng biến sau mua, ROMI không tính chi phí hai lần, phép tách ở bước 5 cộng đúng bằng tổng, bậc tự do kiểm định Wald, và quy trình kiểm định chéo không rò rỉ dữ liệu. Sau khi sửa: test đạt 2/2 và đã chạy lại toàn bộ phân tích.
