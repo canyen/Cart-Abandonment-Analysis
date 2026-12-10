@@ -312,7 +312,6 @@ cart_abandonment/
 ├── analysis.py
 ├── test_analysis.py
 ├── README.md
-├── BAO_CAO_PHIEN_LAM_VIEC.md
 ├── data/
 │   ├── NovaRetail_Dataset_v1.0.csv
 │   ├── NovaRetail_Data_Dictionary_v1.0.xlsx
