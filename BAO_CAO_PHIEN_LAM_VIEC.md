@@ -38,7 +38,7 @@ Ponytail yêu cầu agent viết ít code nhất mà vẫn giải quyết trọn
 cart_abandonment/
 ├── analysis.py          # Quy trình phân tích 9 bước
 ├── test_analysis.py     # các kiểm tra tự động
-├── AGENTS.md            # quy tắc ponytail rút gọn
+├── README.md            # báo cáo phân tích toàn dự án
 ├── data/                # CSV, README, từ điển dữ liệu
 └── outputs/             # 1 CSV cho mỗi bảng + summary.txt
 ```

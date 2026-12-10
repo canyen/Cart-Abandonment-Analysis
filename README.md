@@ -1,5 +1,3 @@
-# BÁO CÁO PHÂN TÍCH HÀNH VI BỎ GIỎ HÀNG
-
 **Dự án:** Phân tích hành vi bỏ giỏ hàng và hiệu quả chiến dịch marketing  
 **Dữ liệu:** NovaRetail E-Commerce Marketing Analytics Dataset v1.0  
 **Quy mô:** 10.000 khách hàng, 30 biến, 5 nhóm chiến dịch  
@@ -313,9 +311,8 @@ Cả bốn quy tắc phân nhóm đều có lợi nhuận ngoài mẫu trung bì
 cart_abandonment/
 ├── analysis.py
 ├── test_analysis.py
-├── AGENTS.md
+├── README.md
 ├── BAO_CAO_PHIEN_LAM_VIEC.md
-├── BAO_CAO_PHAN_TICH_TOAN_DU_AN.md
 ├── data/
 │   ├── NovaRetail_Dataset_v1.0.csv
 │   ├── NovaRetail_Data_Dictionary_v1.0.xlsx
