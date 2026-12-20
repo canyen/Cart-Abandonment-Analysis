@@ -120,7 +120,98 @@ personalised_email       0.0536      True
 paid_social              0.0805      True
 discount_10              0.0858      True
 
-=== B5. Tác động chiến dịch (OLS, HC3, kiểm soát hồ sơ, Holm theo từng chỉ tiêu) ===
+=== B5A. Thêm giỏ trên toàn mẫu: odds ratio ===
+                                                    odds_ratio  ci_low  ci_high      p  p_holm
+C(arm, Treatment('control'))[T.discount_10]             1.0543  0.9035   1.2303 0.5023  1.0000
+C(arm, Treatment('control'))[T.generic_email]           1.0526  0.9044   1.2250 0.5082  1.0000
+C(arm, Treatment('control'))[T.paid_social]             1.1306  0.9746   1.3115 0.1052  1.0000
+C(arm, Treatment('control'))[T.personalised_email]      1.0804  0.9292   1.2562 0.3148  1.0000
+C(region)[T.Midlands]                                   1.0429  0.9044   1.2027 0.5632  1.0000
+C(region)[T.North]                                      1.1059  0.9631   1.2698 0.1535  1.0000
+C(region)[T.Scotland]                                   1.0484  0.8851   1.2418 0.5847  1.0000
+C(region)[T.South]                                      1.0982  0.9601   1.2562 0.1718  1.0000
+C(region)[T.Wales]                                      1.0541  0.8595   1.2929 0.6128  1.0000
+C(age_group)[T.25-34]                                   0.9285  0.8004   1.0770 0.3271  1.0000
+C(age_group)[T.35-44]                                   0.9035  0.7764   1.0513 0.1891  1.0000
+C(age_group)[T.45-54]                                   0.9805  0.8366   1.1492 0.8079  1.0000
+C(age_group)[T.55+]                                     0.8508  0.7179   1.0084 0.0624  1.0000
+C(device_type)[T.Mobile]                                1.0634  0.9603   1.1776 0.2377  1.0000
+C(device_type)[T.Tablet]                                1.1344  0.9495   1.3552 0.1648  1.0000
+C(traffic_source)[T.Organic Search]                     1.0609  0.9304   1.2096 0.3774  1.0000
+C(traffic_source)[T.Paid Search]                        0.9993  0.8667   1.1522 0.9924  1.0000
+C(traffic_source)[T.Referral]                           0.9941  0.8338   1.1851 0.9473  1.0000
+C(traffic_source)[T.Social]                             0.9839  0.8472   1.1426 0.8313  1.0000
+C(loyalty_tier)[T.Gold]                                 1.4252  1.2013   1.6909 0.0000  0.0016
+C(loyalty_tier)[T.None]                                 0.9181  0.8187   1.0296 0.1438  1.0000
+C(loyalty_tier)[T.Silver]                               1.2807  1.1178   1.4674 0.0004  0.0116
+C(preferred_category)[T.Electronics]                    0.9876  0.8512   1.1458 0.8692  1.0000
+C(preferred_category)[T.Fashion]                        0.9663  0.8409   1.1104 0.6288  1.0000
+C(preferred_category)[T.Home]                           0.8403  0.7249   0.9741 0.0210  0.6504
+C(preferred_category)[T.Sports]                         0.8704  0.7390   1.0252 0.0965  1.0000
+customer_tenure_months                                  0.9982  0.9944   1.0021 0.3649  1.0000
+previous_purchases                                      1.0412  0.9975   1.0868 0.0649  1.0000
+recency_days                                            1.0006  0.9995   1.0017 0.2616  1.0000
+new_customer                                            0.9784  0.8001   1.1964 0.8313  1.0000
+historical_spend_gbp                                    0.9994  0.9987   1.0000 0.0600  1.0000
+campaign_clicked                                        1.1412  1.0096   1.2900 0.0346  1.0000
+pages_viewed                                            1.0304  0.9863   1.0766 0.1798  1.0000
+product_views                                           1.1488  1.0812   1.2205 0.0000  0.0002
+session_duration_min                                    1.0762  1.0553   1.0975 0.0000  0.0000
+
+=== B5B. Không mua trong phiên ở khách có giỏ: odds ratio ===
+                                                    odds_ratio  ci_low  ci_high      p  p_holm
+C(arm, Treatment('control'))[T.discount_10]             0.5970  0.4506   0.7908 0.0003  0.0110
+C(arm, Treatment('control'))[T.generic_email]           1.0135  0.7632   1.3459 0.9261  1.0000
+C(arm, Treatment('control'))[T.paid_social]             0.7897  0.6005   1.0385 0.0911  1.0000
+C(arm, Treatment('control'))[T.personalised_email]      0.6275  0.4761   0.8272 0.0009  0.0303
+C(region)[T.Midlands]                                   0.9195  0.7145   1.1833 0.5141  1.0000
+C(region)[T.North]                                      0.9219  0.7226   1.1760 0.5126  1.0000
+C(region)[T.Scotland]                                   0.7271  0.5395   0.9799 0.0363  1.0000
+C(region)[T.South]                                      0.8836  0.6968   1.1204 0.3070  1.0000
+C(region)[T.Wales]                                      1.2743  0.8785   1.8482 0.2015  1.0000
+C(age_group)[T.25-34]                                   0.8406  0.6483   1.0899 0.1901  1.0000
+C(age_group)[T.35-44]                                   0.7119  0.5458   0.9286 0.0122  0.3780
+C(age_group)[T.45-54]                                   0.8504  0.6444   1.1222 0.2522  1.0000
+C(age_group)[T.55+]                                     0.9628  0.7119   1.3020 0.8055  1.0000
+C(device_type)[T.Mobile]                                0.8782  0.7336   1.0513 0.1571  1.0000
+C(device_type)[T.Tablet]                                0.7520  0.5511   1.0260 0.0722  1.0000
+C(traffic_source)[T.Organic Search]                     0.9395  0.7456   1.1839 0.5970  1.0000
+C(traffic_source)[T.Paid Search]                        0.8929  0.6946   1.1478 0.3767  1.0000
+C(traffic_source)[T.Referral]                           0.9010  0.6605   1.2291 0.5105  1.0000
+C(traffic_source)[T.Social]                             0.9296  0.7130   1.2120 0.5895  1.0000
+C(loyalty_tier)[T.Gold]                                 0.9078  0.6855   1.2021 0.4994  1.0000
+C(loyalty_tier)[T.None]                                 1.0403  0.8454   1.2802 0.7088  1.0000
+C(loyalty_tier)[T.Silver]                               0.8447  0.6696   1.0655 0.1542  1.0000
+C(preferred_category)[T.Electronics]                    1.1403  0.8800   1.4778 0.3207  1.0000
+C(preferred_category)[T.Fashion]                        1.1558  0.9072   1.4725 0.2412  1.0000
+C(preferred_category)[T.Home]                           0.9346  0.7215   1.2107 0.6086  1.0000
+C(preferred_category)[T.Sports]                         0.9664  0.7260   1.2864 0.8148  1.0000
+customer_tenure_months                                  0.9983  0.9917   1.0050 0.6229  1.0000
+previous_purchases                                      1.0035  0.9316   1.0810 0.9261  1.0000
+recency_days                                            1.0006  0.9987   1.0025 0.5691  1.0000
+new_customer                                            0.9265  0.6400   1.3412 0.6857  1.0000
+historical_spend_gbp                                    0.9996  0.9985   1.0008 0.5135  1.0000
+campaign_clicked                                        0.7982  0.6492   0.9816 0.0326  0.9792
+pages_viewed                                            0.9981  0.9292   1.0721 0.9592  1.0000
+product_views                                           0.8272  0.7498   0.9126 0.0002  0.0054
+session_duration_min                                    0.9413  0.9105   0.9731 0.0004  0.0117
+
+=== B5C. AUC trên tập kiểm tra tháng 10–12 ===
+                        n_train  n_test  test_rate  test_auc
+outcome   feature_set
+has_cart  full_session     7493    2507     0.2884    0.6537
+abandoned full_session     2066     723     0.5989    0.6433
+
+=== B5C. Kiểm định chéo và kết quả mô hình bỏ giỏ ===
+           metric     value
+0     cv_auc_mean    0.6579
+1       cv_auc_sd    0.0200
+2  time_split_auc    0.6433
+3               n 2789.0000
+4    abandon_rate    0.5816
+5       pseudo_r2    0.0775
+
+=== B6. Tác động chiến dịch (OLS, HC3, kiểm soát hồ sơ, Holm theo từng chỉ tiêu) ===
                    outcome                 arm  effect     se  ci_low  ci_high      p  p_holm
 0                 has_cart       generic_email  0.0419 0.0139  0.0147   0.0692 0.0026  0.0026
 1                 has_cart  personalised_email  0.0593 0.0139  0.0321   0.0865 0.0000  0.0001
@@ -139,7 +230,7 @@ discount_10              0.0858      True
 14  future_90d_revenue_gbp         paid_social  2.2168 1.0611  0.1371   4.2964 0.0367  0.1101
 15  future_90d_revenue_gbp         discount_10  1.4442 1.1491 -0.8081   3.6965 0.2088  0.3402
 
-=== B5. Phân rã mô tả mức tăng tỷ lệ mua ===
+=== B6. Phân rã mô tả mức tăng tỷ lệ mua ===
                     cart_rate  conv_rate  conv_given_cart  delta_conv  from_more_carts  from_cart_to_purchase  share_from_carts
 arm
 control                0.2357     0.0709           0.3007      0.0000           0.0000                 0.0000               NaN
@@ -148,7 +239,7 @@ generic_email          0.2784     0.1027           0.3690      0.0318           
 paid_social            0.2916     0.1203           0.4125      0.0494           0.0168                 0.0326            0.3399
 personalised_email     0.2951     0.1424           0.4826      0.0716           0.0179                 0.0537            0.2495
 
-=== B6. Hiệu quả kinh tế (£/khách; ROMI = LN tăng thêm trước CP marketing / CP) ===
+=== B7. Hiệu quả kinh tế (£/khách; ROMI = LN tăng thêm trước CP marketing / CP) ===
                        n  cost_per_customer  profit  profit_pre_mkt  revenue_90d  incr_profit_pre_mkt  incr_profit_net    romi  incr_revenue_90d  incr_revenue_90d_per_gbp
 arm
 personalised_email  2050             0.0700  5.0631          5.1331      17.0720               2.6580           2.5880 37.9713            4.5672                   65.2457
@@ -157,7 +248,7 @@ discount_10         1978             0.0800  3.1778          3.2578      13.8219
 generic_email       1947             0.0400  3.0531          3.0931      14.0082               0.6180           0.5780 15.4501            1.5034                   37.5851
 control             1947             0.0000  2.4751          2.4751      12.5048               0.0000           0.0000     NaN            0.0000                       NaN
 
-=== B7. Kiểm định tương tác chiến dịch × nhóm con ===
+=== B8. Kiểm định tương tác chiến dịch x nhóm con ===
             outcome     moderator  df  wald_chi2      p  p_holm  significant
 0  gross_profit_gbp  loyalty_tier  12     8.5551 0.7404  1.0000        False
 1  gross_profit_gbp   device_type   8    13.6853 0.0903  0.3614        False
@@ -168,7 +259,7 @@ control             1947             0.0000  2.4751          2.4751      12.5048
 6         converted  new_customer   4     3.4981 0.4782  1.0000        False
 7         converted   rfm_segment  24    24.3313 0.4428  1.0000        False
 
-=== B7. Chênh lệch lợi nhuận mô tả so với đối chứng theo loyalty_tier ===
+=== B8. Chênh lệch lợi nhuận mô tả so với đối chứng theo loyalty_tier ===
 arm           generic_email  personalised_email  paid_social  discount_10     n
 loyalty_tier
 Bronze               1.0291              3.5833       0.8672       0.4825  2556
@@ -176,20 +267,20 @@ Gold                 0.1768              2.0652       1.9484       1.0749   879
 None                 0.3879              1.7509       0.6673       0.8792  4773
 Silver               0.5593              3.6906       0.5984       0.4845  1792
 
-=== B7. Chênh lệch lợi nhuận mô tả so với đối chứng theo device_type ===
+=== B8. Chênh lệch lợi nhuận mô tả so với đối chứng theo device_type ===
 arm          generic_email  personalised_email  paid_social  discount_10     n
 device_type
 Desktop             1.9093              3.9166       1.0246       1.0046  3049
 Mobile              0.1030              2.2214       0.7533       0.8755  6137
 Tablet             -0.7518              0.5341       0.7429      -1.7521   814
 
-=== B7. Chênh lệch lợi nhuận mô tả so với đối chứng theo new_customer ===
+=== B8. Chênh lệch lợi nhuận mô tả so với đối chứng theo new_customer ===
 arm           generic_email  personalised_email  paid_social  discount_10     n
 new_customer
 0                    0.6124              2.5376       0.8800       0.7400  9114
 1                    0.1708              3.1214       0.3968       0.3412   886
 
-=== B7. Chênh lệch lợi nhuận mô tả so với đối chứng theo rfm_segment ===
+=== B8. Chênh lệch lợi nhuận mô tả so với đối chứng theo rfm_segment ===
 arm                 generic_email  personalised_email  paid_social  discount_10     n
 rfm_segment
 At risk                    1.0870              2.3571       1.2737       0.5872  1897
@@ -200,7 +291,7 @@ Need attention             0.4476              2.0343       1.7162       0.8655 
 Never purchased            0.1708              3.1214       0.3968       0.3412   886
 Potential loyalist        -0.2980              1.6115      -0.2769      -0.1657  2430
 
-=== B7. Mô tả theo RFM: bỏ giỏ nền và chênh lệch lợi nhuận theo chiến dịch ===
+=== B8. Mô tả theo RFM: bỏ giỏ nền và chênh lệch lợi nhuận theo chiến dịch ===
 arm                 control_abandon_rate  generic_email  personalised_email  paid_social  discount_10     n
 rfm_segment
 At risk                           0.6571         1.0870              2.3571       1.2737       0.5872  1897
@@ -210,137 +301,6 @@ Loyal                             0.8293         3.7988              1.8934     
 Need attention                    0.7963         0.4476              2.0343       1.7162       0.8655  1251
 Never purchased                   0.7097         0.1708              3.1214       0.3968       0.3412   886
 Potential loyalist                0.6415        -0.2980              1.6115      -0.2769      -0.1657  2430
-
-=== B8A. Thêm giỏ trên toàn mẫu ===
-                                                    odds_ratio  ci_low  ci_high      p
-C(arm, Treatment('control'))[T.discount_10]             1.0543  0.9035   1.2303 0.5023
-C(arm, Treatment('control'))[T.generic_email]           1.0526  0.9044   1.2250 0.5082
-C(arm, Treatment('control'))[T.paid_social]             1.1306  0.9746   1.3115 0.1052
-C(arm, Treatment('control'))[T.personalised_email]      1.0804  0.9292   1.2562 0.3148
-C(region)[T.Midlands]                                   1.0429  0.9044   1.2027 0.5632
-C(region)[T.North]                                      1.1059  0.9631   1.2698 0.1535
-C(region)[T.Scotland]                                   1.0484  0.8851   1.2418 0.5847
-C(region)[T.South]                                      1.0982  0.9601   1.2562 0.1718
-C(region)[T.Wales]                                      1.0541  0.8595   1.2929 0.6128
-C(age_group)[T.25-34]                                   0.9285  0.8004   1.0770 0.3271
-C(age_group)[T.35-44]                                   0.9035  0.7764   1.0513 0.1891
-C(age_group)[T.45-54]                                   0.9805  0.8366   1.1492 0.8079
-C(age_group)[T.55+]                                     0.8508  0.7179   1.0084 0.0624
-C(device_type)[T.Mobile]                                1.0634  0.9603   1.1776 0.2377
-C(device_type)[T.Tablet]                                1.1344  0.9495   1.3552 0.1648
-C(traffic_source)[T.Organic Search]                     1.0609  0.9304   1.2096 0.3774
-C(traffic_source)[T.Paid Search]                        0.9993  0.8667   1.1522 0.9924
-C(traffic_source)[T.Referral]                           0.9941  0.8338   1.1851 0.9473
-C(traffic_source)[T.Social]                             0.9839  0.8472   1.1426 0.8313
-C(loyalty_tier)[T.Gold]                                 1.4252  1.2013   1.6909 0.0000
-C(loyalty_tier)[T.None]                                 0.9181  0.8187   1.0296 0.1438
-C(loyalty_tier)[T.Silver]                               1.2807  1.1178   1.4674 0.0004
-C(preferred_category)[T.Electronics]                    0.9876  0.8512   1.1458 0.8692
-C(preferred_category)[T.Fashion]                        0.9663  0.8409   1.1104 0.6288
-C(preferred_category)[T.Home]                           0.8403  0.7249   0.9741 0.0210
-C(preferred_category)[T.Sports]                         0.8704  0.7390   1.0252 0.0965
-customer_tenure_months                                  0.9982  0.9944   1.0021 0.3649
-previous_purchases                                      1.0412  0.9975   1.0868 0.0649
-recency_days                                            1.0006  0.9995   1.0017 0.2616
-new_customer                                            0.9784  0.8001   1.1964 0.8313
-historical_spend_gbp                                    0.9994  0.9987   1.0000 0.0600
-campaign_clicked                                        1.1412  1.0096   1.2900 0.0346
-pages_viewed                                            1.0304  0.9863   1.0766 0.1798
-product_views                                           1.1488  1.0812   1.2205 0.0000
-session_duration_min                                    1.0762  1.0553   1.0975 0.0000
-
-=== B8B. Không mua trong phiên trong nhóm có giỏ ===
-                                                    odds_ratio  ci_low  ci_high      p
-C(arm, Treatment('control'))[T.discount_10]             0.5970  0.4506   0.7908 0.0003
-C(arm, Treatment('control'))[T.generic_email]           1.0135  0.7632   1.3459 0.9261
-C(arm, Treatment('control'))[T.paid_social]             0.7897  0.6005   1.0385 0.0911
-C(arm, Treatment('control'))[T.personalised_email]      0.6275  0.4761   0.8272 0.0009
-C(region)[T.Midlands]                                   0.9195  0.7145   1.1833 0.5141
-C(region)[T.North]                                      0.9219  0.7226   1.1760 0.5126
-C(region)[T.Scotland]                                   0.7271  0.5395   0.9799 0.0363
-C(region)[T.South]                                      0.8836  0.6968   1.1204 0.3070
-C(region)[T.Wales]                                      1.2743  0.8785   1.8482 0.2015
-C(age_group)[T.25-34]                                   0.8406  0.6483   1.0899 0.1901
-C(age_group)[T.35-44]                                   0.7119  0.5458   0.9286 0.0122
-C(age_group)[T.45-54]                                   0.8504  0.6444   1.1222 0.2522
-C(age_group)[T.55+]                                     0.9628  0.7119   1.3020 0.8055
-C(device_type)[T.Mobile]                                0.8782  0.7336   1.0513 0.1571
-C(device_type)[T.Tablet]                                0.7520  0.5511   1.0260 0.0722
-C(traffic_source)[T.Organic Search]                     0.9395  0.7456   1.1839 0.5970
-C(traffic_source)[T.Paid Search]                        0.8929  0.6946   1.1478 0.3767
-C(traffic_source)[T.Referral]                           0.9010  0.6605   1.2291 0.5105
-C(traffic_source)[T.Social]                             0.9296  0.7130   1.2120 0.5895
-C(loyalty_tier)[T.Gold]                                 0.9078  0.6855   1.2021 0.4994
-C(loyalty_tier)[T.None]                                 1.0403  0.8454   1.2802 0.7088
-C(loyalty_tier)[T.Silver]                               0.8447  0.6696   1.0655 0.1542
-C(preferred_category)[T.Electronics]                    1.1403  0.8800   1.4778 0.3207
-C(preferred_category)[T.Fashion]                        1.1558  0.9072   1.4725 0.2412
-C(preferred_category)[T.Home]                           0.9346  0.7215   1.2107 0.6086
-C(preferred_category)[T.Sports]                         0.9664  0.7260   1.2864 0.8148
-customer_tenure_months                                  0.9983  0.9917   1.0050 0.6229
-previous_purchases                                      1.0035  0.9316   1.0810 0.9261
-recency_days                                            1.0006  0.9987   1.0025 0.5691
-new_customer                                            0.9265  0.6400   1.3412 0.6857
-historical_spend_gbp                                    0.9996  0.9985   1.0008 0.5135
-campaign_clicked                                        0.7982  0.6492   0.9816 0.0326
-pages_viewed                                            0.9981  0.9292   1.0721 0.9592
-product_views                                           0.8272  0.7498   0.9126 0.0002
-session_duration_min                                    0.9413  0.9105   0.9731 0.0004
-
-=== B8B. Khả năng phân loại ===
-           metric     value
-0     cv_auc_mean    0.6579
-1       cv_auc_sd    0.0200
-2  time_split_auc    0.6433
-3               n 2789.0000
-4    abandon_rate    0.5816
-5       pseudo_r2    0.0775
-
-=== B8C. Đối chiếu hai mô hình ===
-                                                    add_odds_ratio  add_ci_low  add_ci_high  add_p  abandon_odds_ratio  abandon_ci_low  abandon_ci_high  abandon_p  add_p_holm  abandon_p_holm add_direction abandon_direction  both_increase_holm
-C(arm, Treatment('control'))[T.discount_10]                 1.0543      0.9035       1.2303 0.5023              0.5970          0.4506           0.7908     0.0003      1.0000          0.0110          Tăng              Giảm               False
-C(arm, Treatment('control'))[T.generic_email]               1.0526      0.9044       1.2250 0.5082              1.0135          0.7632           1.3459     0.9261      1.0000          1.0000          Tăng              Tăng               False
-C(arm, Treatment('control'))[T.paid_social]                 1.1306      0.9746       1.3115 0.1052              0.7897          0.6005           1.0385     0.0911      1.0000          1.0000          Tăng              Giảm               False
-C(arm, Treatment('control'))[T.personalised_email]          1.0804      0.9292       1.2562 0.3148              0.6275          0.4761           0.8272     0.0009      1.0000          0.0303          Tăng              Giảm               False
-C(region)[T.Midlands]                                       1.0429      0.9044       1.2027 0.5632              0.9195          0.7145           1.1833     0.5141      1.0000          1.0000          Tăng              Giảm               False
-C(region)[T.North]                                          1.1059      0.9631       1.2698 0.1535              0.9219          0.7226           1.1760     0.5126      1.0000          1.0000          Tăng              Giảm               False
-C(region)[T.Scotland]                                       1.0484      0.8851       1.2418 0.5847              0.7271          0.5395           0.9799     0.0363      1.0000          1.0000          Tăng              Giảm               False
-C(region)[T.South]                                          1.0982      0.9601       1.2562 0.1718              0.8836          0.6968           1.1204     0.3070      1.0000          1.0000          Tăng              Giảm               False
-C(region)[T.Wales]                                          1.0541      0.8595       1.2929 0.6128              1.2743          0.8785           1.8482     0.2015      1.0000          1.0000          Tăng              Tăng               False
-C(age_group)[T.25-34]                                       0.9285      0.8004       1.0770 0.3271              0.8406          0.6483           1.0899     0.1901      1.0000          1.0000          Giảm              Giảm               False
-C(age_group)[T.35-44]                                       0.9035      0.7764       1.0513 0.1891              0.7119          0.5458           0.9286     0.0122      1.0000          0.3780          Giảm              Giảm               False
-C(age_group)[T.45-54]                                       0.9805      0.8366       1.1492 0.8079              0.8504          0.6444           1.1222     0.2522      1.0000          1.0000          Giảm              Giảm               False
-C(age_group)[T.55+]                                         0.8508      0.7179       1.0084 0.0624              0.9628          0.7119           1.3020     0.8055      1.0000          1.0000          Giảm              Giảm               False
-C(device_type)[T.Mobile]                                    1.0634      0.9603       1.1776 0.2377              0.8782          0.7336           1.0513     0.1571      1.0000          1.0000          Tăng              Giảm               False
-C(device_type)[T.Tablet]                                    1.1344      0.9495       1.3552 0.1648              0.7520          0.5511           1.0260     0.0722      1.0000          1.0000          Tăng              Giảm               False
-C(traffic_source)[T.Organic Search]                         1.0609      0.9304       1.2096 0.3774              0.9395          0.7456           1.1839     0.5970      1.0000          1.0000          Tăng              Giảm               False
-C(traffic_source)[T.Paid Search]                            0.9993      0.8667       1.1522 0.9924              0.8929          0.6946           1.1478     0.3767      1.0000          1.0000          Giảm              Giảm               False
-C(traffic_source)[T.Referral]                               0.9941      0.8338       1.1851 0.9473              0.9010          0.6605           1.2291     0.5105      1.0000          1.0000          Giảm              Giảm               False
-C(traffic_source)[T.Social]                                 0.9839      0.8472       1.1426 0.8313              0.9296          0.7130           1.2120     0.5895      1.0000          1.0000          Giảm              Giảm               False
-C(loyalty_tier)[T.Gold]                                     1.4252      1.2013       1.6909 0.0000              0.9078          0.6855           1.2021     0.4994      0.0016          1.0000          Tăng              Giảm               False
-C(loyalty_tier)[T.None]                                     0.9181      0.8187       1.0296 0.1438              1.0403          0.8454           1.2802     0.7088      1.0000          1.0000          Giảm              Tăng               False
-C(loyalty_tier)[T.Silver]                                   1.2807      1.1178       1.4674 0.0004              0.8447          0.6696           1.0655     0.1542      0.0116          1.0000          Tăng              Giảm               False
-C(preferred_category)[T.Electronics]                        0.9876      0.8512       1.1458 0.8692              1.1403          0.8800           1.4778     0.3207      1.0000          1.0000          Giảm              Tăng               False
-C(preferred_category)[T.Fashion]                            0.9663      0.8409       1.1104 0.6288              1.1558          0.9072           1.4725     0.2412      1.0000          1.0000          Giảm              Tăng               False
-C(preferred_category)[T.Home]                               0.8403      0.7249       0.9741 0.0210              0.9346          0.7215           1.2107     0.6086      0.6504          1.0000          Giảm              Giảm               False
-C(preferred_category)[T.Sports]                             0.8704      0.7390       1.0252 0.0965              0.9664          0.7260           1.2864     0.8148      1.0000          1.0000          Giảm              Giảm               False
-customer_tenure_months                                      0.9982      0.9944       1.0021 0.3649              0.9983          0.9917           1.0050     0.6229      1.0000          1.0000          Giảm              Giảm               False
-previous_purchases                                          1.0412      0.9975       1.0868 0.0649              1.0035          0.9316           1.0810     0.9261      1.0000          1.0000          Tăng              Tăng               False
-recency_days                                                1.0006      0.9995       1.0017 0.2616              1.0006          0.9987           1.0025     0.5691      1.0000          1.0000          Tăng              Tăng               False
-new_customer                                                0.9784      0.8001       1.1964 0.8313              0.9265          0.6400           1.3412     0.6857      1.0000          1.0000          Giảm              Giảm               False
-historical_spend_gbp                                        0.9994      0.9987       1.0000 0.0600              0.9996          0.9985           1.0008     0.5135      1.0000          1.0000          Giảm              Giảm               False
-campaign_clicked                                            1.1412      1.0096       1.2900 0.0346              0.7982          0.6492           0.9816     0.0326      1.0000          0.9792          Tăng              Giảm               False
-pages_viewed                                                1.0304      0.9863       1.0766 0.1798              0.9981          0.9292           1.0721     0.9592      1.0000          1.0000          Tăng              Giảm               False
-product_views                                               1.1488      1.0812       1.2205 0.0000              0.8272          0.7498           0.9126     0.0002      0.0002          0.0054          Tăng              Giảm               False
-session_duration_min                                        1.0762      1.0553       1.0975 0.0000              0.9413          0.9105           0.9731     0.0004      0.0000          0.0117          Tăng              Giảm               False
-
-=== B8. Đánh giá theo thời điểm có dữ liệu ===
-                           n_train  n_test  test_rate  test_auc
-outcome   feature_set
-has_cart  profile_and_arm     7493    2507     0.2884    0.5756
-          full_session        7493    2507     0.2884    0.6537
-abandoned profile_and_arm     2066     723     0.5989    0.5558
-          full_session        2066     723     0.5989    0.6433
 
 === B9. Đánh giá phương án chọn chiến dịch (IPW ngoài mẫu, 200 lần chia ngẫu nhiên) ===
               interaction_significant  baseline_best_arm  targeted    gain  gain_sd  gain_p025  gain_p975  fallback_share  win_share                                                                                                                                                                                                                                                    rule_full_data

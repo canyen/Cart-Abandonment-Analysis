@@ -147,7 +147,53 @@ def balance(df):
     return smd, summary
 
 
-# ---------- Bước 5: tác động chiến dịch ----------
+# ---------- Bước 5: hai mô hình logistic theo giai đoạn ----------
+def fit_logit(data, outcome, predictors):
+    result = smf.logit(f"{outcome} ~ {predictors}", data).fit(disp=0)
+    ci = result.conf_int()
+    odds = pd.DataFrame({"odds_ratio": np.exp(result.params), "ci_low": np.exp(ci[0]),
+                         "ci_high": np.exp(ci[1]), "p": result.pvalues}).drop("Intercept")
+    return result, odds
+
+
+def stage_logit(data, outcome):
+    result, odds = fit_logit(data, outcome, f"{TREAT} + {COVARS} + {' + '.join(SESSION)}")
+    odds["p_holm"] = multipletests(odds["p"], method="holm")[1]
+    return result, odds
+
+
+def compare_cart_stages(add_odds, abandon_odds):
+    if not add_odds.index.equals(abandon_odds.index):
+        raise ValueError("Hai mô hình cần cùng hệ số và nhóm tham chiếu để đối chiếu.")
+
+    comparison = add_odds.add_prefix("add_").join(abandon_odds.add_prefix("abandon_"))
+    def direction(ratio):
+        return np.select([ratio > 1, ratio < 1], ["Tăng", "Giảm"], default="Bằng 1")
+
+    comparison["add_direction"] = direction(comparison["add_odds_ratio"])
+    comparison["abandon_direction"] = direction(comparison["abandon_odds_ratio"])
+    comparison["both_increase_holm"] = (
+        (comparison["add_odds_ratio"] > 1) & (comparison["abandon_odds_ratio"] > 1)
+        & (comparison["add_p_holm"] < 0.05) & (comparison["abandon_p_holm"] < 0.05)
+    )
+    return comparison.sort_values("both_increase_holm", ascending=False, kind="stable")
+
+
+def stage_validation(data, outcome):
+    cat, num = CAT + ["arm"], NUM + SESSION
+    model = make_pipeline(ColumnTransformer([("cat", OneHotEncoder(handle_unknown="ignore"), cat),
+                                             ("num", StandardScaler(), num)]),
+                          LogisticRegression(max_iter=2000))
+    X, y = data[cat + num], data[outcome]
+    early = data["month"] <= 9
+    model.fit(X[early], y[early])
+    auc = roc_auc_score(y[~early], model.predict_proba(X[~early])[:, 1])
+    temporal = dict(outcome=outcome, feature_set="full_session", n_train=int(early.sum()),
+                    n_test=int((~early).sum()), test_rate=y[~early].mean(), test_auc=auc)
+    return temporal, model, X, y
+
+
+# ---------- Bước 6: tác động chiến dịch ----------
 OUTCOMES = ["has_cart", "converted", "gross_profit_gbp", "future_90d_revenue_gbp"]
 
 
@@ -177,7 +223,7 @@ def decompose(df):
     return g
 
 
-# ---------- Bước 6: hiệu quả kinh tế ----------
+# ---------- Bước 7: hiệu quả kinh tế ----------
 def economics(df):
     g = df.groupby("arm").agg(n=("customer_id", "size"), cost_per_customer=("marketing_cost_gbp", "mean"),
                               profit=("gross_profit_gbp", "mean"), profit_pre_mkt=("profit_pre_mkt", "mean"),
@@ -192,7 +238,7 @@ def economics(df):
     return g.sort_values("incr_profit_net", ascending=False)
 
 
-# ---------- Bước 7: tác động theo nhóm con (kiểm định tương tác) ----------
+# ---------- Bước 8: tác động theo nhóm con (kiểm định tương tác) ----------
 def mod_term(m):
     return m if m in NUM else f"C({m})"
 
@@ -227,82 +273,11 @@ def effect_by_level(df, by, y="gross_profit_gbp"):
 
 
 def segments(df):
-    """Bảng mô tả theo RFM ở bước 7, dùng chung tỷ lệ bỏ giỏ nền của bước 3."""
+    """Bảng mô tả theo RFM ở bước 8, dùng chung tỷ lệ bỏ giỏ nền của bước 3."""
     ctrl_cart = df[(df["arm"] == "control") & (df["has_cart"] == 1)]
     seg = effect_by_level(df, "rfm_segment")
     seg.insert(0, "control_abandon_rate", ctrl_cart.groupby("rfm_segment")["abandoned"].mean())
     return seg
-
-
-# ---------- Bước 8: hai mô hình logistic theo giai đoạn ----------
-def fit_logit(data, outcome, predictors):
-    result = smf.logit(f"{outcome} ~ {predictors}", data).fit(disp=0)
-    ci = result.conf_int()
-    odds = pd.DataFrame({"odds_ratio": np.exp(result.params), "ci_low": np.exp(ci[0]),
-                         "ci_high": np.exp(ci[1]), "p": result.pvalues}).drop("Intercept")
-    return result, odds
-
-
-def stage_logit(data, outcome):
-    return fit_logit(data, outcome, f"{TREAT} + {COVARS} + {' + '.join(SESSION)}")
-
-
-def compare_cart_stages(add_odds, abandon_odds):
-    if not add_odds.index.equals(abandon_odds.index):
-        raise ValueError("Hai mô hình cần cùng hệ số và nhóm tham chiếu để đối chiếu.")
-
-    comparison = add_odds.add_prefix("add_").join(abandon_odds.add_prefix("abandon_"))
-    for stage in ("add", "abandon"):
-        comparison[f"{stage}_p_holm"] = multipletests(comparison[f"{stage}_p"], method="holm")[1]
-
-    def direction(ratio):
-        return np.select([ratio > 1, ratio < 1], ["Tăng", "Giảm"], default="Bằng 1")
-
-    comparison["add_direction"] = direction(comparison["add_odds_ratio"])
-    comparison["abandon_direction"] = direction(comparison["abandon_odds_ratio"])
-    comparison["both_increase_holm"] = (
-        (comparison["add_odds_ratio"] > 1) & (comparison["abandon_odds_ratio"] > 1)
-        & (comparison["add_p_holm"] < 0.05) & (comparison["abandon_p_holm"] < 0.05)
-    )
-    return comparison.sort_values("both_increase_holm", ascending=False, kind="stable")
-
-
-def abandonment_model(df):
-    d = df[df["has_cart"] == 1]
-    logit, odds = stage_logit(d, "abandoned")
-
-    cat, num = CAT + ["arm"], NUM + SESSION
-    pipe = make_pipeline(ColumnTransformer([("cat", OneHotEncoder(handle_unknown="ignore"), cat),
-                                            ("num", StandardScaler(), num)]),
-                         LogisticRegression(max_iter=2000))
-    X, y = d[cat + num], d["abandoned"]
-    cv_auc = cross_val_score(pipe, X, y, scoring="roc_auc",
-                             cv=RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=SEED))
-    early = d["month"] <= 9  # huấn luyện T1-T9, kiểm tra T10-T12: khả năng khái quát theo thời gian
-    pipe.fit(X[early], y[early])
-    time_auc = roc_auc_score(y[~early], pipe.predict_proba(X[~early])[:, 1])
-    perf = pd.DataFrame({"metric": ["cv_auc_mean", "cv_auc_sd", "time_split_auc", "n", "abandon_rate", "pseudo_r2"],
-                         "value": [cv_auc.mean(), cv_auc.std(), time_auc, len(d), y.mean(), logit.prsquared]})
-    return odds, perf
-
-
-def prediction_time_check(df):
-    """So sánh AUC trên cùng tập kiểm tra theo thời gian trong mỗi giai đoạn."""
-    rows = []
-    for outcome, data in [("has_cart", df), ("abandoned", df[df["has_cart"] == 1])]:
-        early = data["month"] <= 9
-        y = data[outcome]
-        cat = CAT + ["arm"]
-        for feature_set, num in [("profile_and_arm", NUM), ("full_session", NUM + SESSION)]:
-            X = data[cat + num]
-            model = make_pipeline(ColumnTransformer([("cat", OneHotEncoder(handle_unknown="ignore"), cat),
-                                                     ("num", StandardScaler(), num)]),
-                                  LogisticRegression(max_iter=2000))
-            model.fit(X[early], y[early])
-            auc = roc_auc_score(y[~early], model.predict_proba(X[~early])[:, 1])
-            rows.append(dict(outcome=outcome, feature_set=feature_set, n_train=int(early.sum()),
-                             n_test=int((~early).sum()), test_rate=y[~early].mean(), test_auc=auc))
-    return pd.DataFrame(rows).set_index(["outcome", "feature_set"])
 
 
 # ---------- Bước 9: đánh giá phương án chọn chiến dịch ngoài mẫu bằng IPW ----------
@@ -464,29 +439,36 @@ def main():
     smd, bal = balance(df)
     smd.to_csv(OUT / "04_smd_full.csv", encoding="utf-8-sig")
     show("B4. Cân bằng: |SMD| lớn nhất mỗi nhóm (yêu cầu < 0,1)", bal, "04_balance")
+    _, add_odds = stage_logit(df, "has_cart")
+    carts = df[df["has_cart"] == 1]
+    logit, odds = stage_logit(carts, "abandoned")
+    show("B5A. Thêm giỏ trên toàn mẫu: odds ratio", add_odds, "08_add_cart_odds")
+    show("B5B. Không mua trong phiên ở khách có giỏ: odds ratio", odds, "08_logit_odds")
+    compare_cart_stages(add_odds, odds).to_csv(OUT / "08_cart_stage_comparison.csv", encoding="utf-8-sig")
+    add_time, _, _, _ = stage_validation(df, "has_cart")
+    cart_time, model, X, y = stage_validation(carts, "abandoned")
+    temporal = pd.DataFrame([add_time, cart_time]).set_index(["outcome", "feature_set"])
+    show("B5C. AUC trên tập kiểm tra tháng 10–12", temporal, "08_prediction_time")
+    cv = RepeatedStratifiedKFold(n_splits=5, n_repeats=10, random_state=SEED)
+    scores = cross_val_score(model, X, y, scoring="roc_auc", cv=cv)
+    perf = pd.DataFrame({"metric": ["cv_auc_mean", "cv_auc_sd", "time_split_auc", "n", "abandon_rate", "pseudo_r2"],
+                         "value": [scores.mean(), scores.std(), cart_time["test_auc"], len(y), y.mean(), logit.prsquared]})
+    show("B5C. Kiểm định chéo và kết quả mô hình bỏ giỏ", perf, "08_model_performance")
     effects = campaign_effects(df)
     decomposition = decompose(df)
     economic = economics(df)
-    show("B5. Tác động chiến dịch (OLS, HC3, kiểm soát hồ sơ, Holm theo từng chỉ tiêu)", effects, "05_effects")
-    show("B5. Phân rã mô tả mức tăng tỷ lệ mua", decomposition, "05_decomposition")
-    show("B6. Hiệu quả kinh tế (£/khách; ROMI = LN tăng thêm trước CP marketing / CP)", economic, "06_economics")
+    show("B6. Tác động chiến dịch (OLS, HC3, kiểm soát hồ sơ, Holm theo từng chỉ tiêu)", effects, "05_effects")
+    show("B6. Phân rã mô tả mức tăng tỷ lệ mua", decomposition, "05_decomposition")
+    show("B7. Hiệu quả kinh tế (£/khách; ROMI = LN tăng thêm trước CP marketing / CP)", economic, "06_economics")
     save_charts(funnel_table, effects, decomposition, economic, OUT / "charts")
     inter = interactions(df)
-    show("B7. Kiểm định tương tác chiến dịch x nhóm con", inter, "07_interactions")
+    show("B8. Kiểm định tương tác chiến dịch x nhóm con", inter, "07_interactions")
     for m in MODERATORS:
-        show(f"B7. Chênh lệch lợi nhuận mô tả so với đối chứng theo {m}", effect_by_level(df, m), f"07_effect_by_{m}")
-    show("B7. Mô tả theo RFM: bỏ giỏ nền và chênh lệch lợi nhuận theo chiến dịch", segments(df), "07_rfm_segments")
-    _, add_odds = stage_logit(df, "has_cart")
-    odds, perf = abandonment_model(df)
-    comparison = compare_cart_stages(add_odds, odds)
-    show("B8A. Thêm giỏ trên toàn mẫu: odds ratio", add_odds, "08_add_cart_odds")
-    show("B8B. Không mua trong phiên ở khách có giỏ: odds ratio", odds, "08_logit_odds")
-    show("B8B. Độ ổn định / khái quát hóa", perf, "08_model_performance")
-    show("B8C. Đối chiếu thêm giỏ và không mua trong phiên", comparison, "08_cart_stage_comparison")
-    show("B8D. Đánh giá theo thời điểm có dữ liệu", prediction_time_check(df), "08_prediction_time")
+        show(f"B8. Chênh lệch lợi nhuận mô tả so với đối chứng theo {m}", effect_by_level(df, m), f"07_effect_by_{m}")
+    show("B8. Mô tả theo RFM: bỏ giỏ nền và chênh lệch lợi nhuận theo chiến dịch", segments(df), "07_rfm_segments")
     tgt = targeting(df, MODERATORS)
     sig = inter[inter["outcome"] == "gross_profit_gbp"].set_index("moderator")["significant"]
-    tgt.insert(0, "interaction_significant", sig)  # chỉ khẳng định khi tương tác có ý nghĩa (bước 7)
+    tgt.insert(0, "interaction_significant", sig)  # chỉ khẳng định khi tương tác có ý nghĩa (bước 8)
     show("B9. Đánh giá phương án chọn chiến dịch (IPW ngoài mẫu, 200 lần chia ngẫu nhiên)", tgt, "09_targeting")
     (OUT / "summary.txt").write_text("\n".join(lines), encoding="utf-8")
     print(f"\nĐã lưu kết quả vào {OUT}")
