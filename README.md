@@ -42,10 +42,11 @@ Nghiên cứu đo tỷ lệ khách thêm giỏ và tỷ lệ không mua khi đã
 
 Các giả thuyết được đối chiếu với kết quả tại mục 6.1:
 
-- **H1** – Trong số khách hàng thuộc nhóm đối chứng đã thêm sản phẩm vào giỏ, tỷ lệ bỏ giỏ trong phiên khác nhau theo ít nhất một trong hai tiêu chí gồm hạng thành viên và phân khúc RFM.
-- **H2** – Trong số khách đối chứng đã thêm giỏ, hạng thành viên có liên quan đến xác suất bỏ giỏ trong phiên sau khi điều chỉnh theo đặc điểm hồ sơ và bối cảnh truy cập.
-- **H3** – So với nhóm đối chứng, ít nhất một chiến dịch làm tăng tỷ lệ mua trong phiên hoặc lợi nhuận ròng trong phiên bình quân trên mỗi khách. Cả hai chỉ tiêu được tính trên toàn bộ khách thuộc nhóm phân bổ ban đầu.
-- **H4** – Tác động của chiến dịch lên lợi nhuận ròng bình quân mỗi khách khác nhau theo ít nhất một trong bốn đặc điểm gồm hạng thành viên, thiết bị, trạng thái khách mới/cũ và phân khúc RFM.
+ H1 - Trong nhóm khách hàng đối chứng đã thêm sản phẩm vào giỏ, tỷ lệ bỏ giỏ trong phiên có sự khác biệt theo ít nhất một trong các đặc điểm khách hàng và bối cảnh truy cập được nghiên cứu.
+H2 - Mức độ tương tác của khách hàng trong phiên truy cập có mối liên hệ với khả năng thêm sản phẩm vào giỏ và khả năng bỏ giỏ trong phiên.
+H3 - So với nhóm đối chứng, ít nhất một chiến dịch marketing làm tăng tỷ lệ mua hàng trong phiên trên toàn bộ khách hàng được phân vào nhóm tương ứng.
+H4 - So với nhóm đối chứng, ít nhất một chiến dịch marketing làm tăng cả lợi nhuận ròng bình quân và doanh thu 90 ngày bình quân trên mỗi khách hàng được phân nhóm.
+H5 - Tác động của chiến dịch marketing đến lợi nhuận ròng bình quân trên mỗi khách hàng khác nhau theo ít nhất một trong bốn đặc điểm gồm hạng thành viên, thiết bị truy cập, trạng thái khách hàng mới/cũ và phân khúc RFM.
 
 ---
 
