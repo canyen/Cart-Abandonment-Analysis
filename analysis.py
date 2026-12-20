@@ -391,10 +391,14 @@ def save_charts(funnel_table, effects, decomposition, economic, out):
         carts = d["from_more_carts"] * 100
         checkout = d["from_cart_to_purchase"] * 100
         fig, ax = plt.subplots(figsize=(9, 5), constrained_layout=True)
-        ax.bar(treated_labels, carts, label="Từ thêm giỏ nhiều hơn", color="#60A5FA")
-        ax.bar(treated_labels, checkout, bottom=carts, label="Từ giỏ đến mua tốt hơn", color="#059669")
+        cart_bars = ax.bar(treated_labels, carts, label="Từ thêm giỏ nhiều hơn", color="#60A5FA")
+        checkout_bars = ax.bar(treated_labels, checkout, bottom=carts, label="Từ giỏ đến mua tốt hơn", color="#059669")
+        for bars, values in [(cart_bars, carts), (checkout_bars, checkout)]:
+            labels = [f"{value:.2f}".replace(".", ",") for value in values]
+            ax.bar_label(bars, labels=labels, label_type="center", fontweight="bold")
+        ax.margins(y=0.12)
         for i, total in enumerate((carts + checkout).to_numpy()):
-            ax.text(i, total + 0.15, f"{total:.1f}", ha="center", va="bottom")
+            ax.text(i, total + 0.15, f"{total:.2f}".replace(".", ","), ha="center", va="bottom")
         ax.set(title="Nguồn tạo ra mức tăng chuyển đổi", ylabel="Mức tăng tỷ lệ mua (điểm %)")
         ax.tick_params(axis="x", rotation=12)
         ax.legend(frameon=False)

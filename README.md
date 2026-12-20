@@ -42,12 +42,10 @@ Nghiên cứu đo tỷ lệ khách thêm giỏ và tỷ lệ không mua khi đã
 
 Các giả thuyết được đối chiếu với kết quả tại mục 6.1:
 
-- **H1a:** Trong nhóm đối chứng đã thêm giỏ, tỷ lệ không mua trong phiên khác nhau theo hạng thành viên.
-- **H1b:** Trong cùng mẫu đối chứng có giỏ, tỷ lệ không mua trong phiên khác nhau theo phân khúc RFM.
-- **H2:** Trong nhóm đối chứng đã thêm giỏ, hạng thành viên có liên quan đến khả năng không mua trong phiên sau khi điều chỉnh đồng thời theo các đặc điểm hồ sơ và bối cảnh truy cập.
-- **H3a:** Ít nhất một chiến dịch làm tăng tỷ lệ mua trong phiên trên toàn bộ khách được phân nhóm so với đối chứng.
-- **H3b:** Email cá nhân hóa làm tăng lợi nhuận ròng bình quân trên mỗi khách được phân nhóm so với đối chứng.
-- **H4:** Tác động của chiến dịch lên lợi nhuận ròng bình quân thay đổi theo ít nhất một trong bốn đặc điểm gồm hạng thành viên, thiết bị, trạng thái khách mới/cũ và RFM.
+- **H1** – Trong số khách hàng thuộc nhóm đối chứng đã thêm sản phẩm vào giỏ, tỷ lệ bỏ giỏ trong phiên khác nhau theo ít nhất một trong hai tiêu chí gồm hạng thành viên và phân khúc RFM.
+- **H2** – Trong số khách đối chứng đã thêm giỏ, hạng thành viên có liên quan đến xác suất bỏ giỏ trong phiên sau khi điều chỉnh theo đặc điểm hồ sơ và bối cảnh truy cập.
+- **H3** – So với nhóm đối chứng, ít nhất một chiến dịch làm tăng tỷ lệ mua trong phiên hoặc lợi nhuận ròng trong phiên bình quân trên mỗi khách. Cả hai chỉ tiêu được tính trên toàn bộ khách thuộc nhóm phân bổ ban đầu.
+- **H4** – Tác động của chiến dịch lên lợi nhuận ròng bình quân mỗi khách khác nhau theo ít nhất một trong bốn đặc điểm gồm hạng thành viên, thiết bị, trạng thái khách mới/cũ và phân khúc RFM.
 
 ---
 
@@ -133,7 +131,7 @@ Bước 2 mô tả đường đi **toàn bộ khách → có giỏ → mua**. Tr
 
 **Vị trí của chỉ số không thoát.** Có **6.614 khách không thoát** và **480 khách vừa được ghi nhận thoát vừa có giỏ**. Vì vậy, cột không thoát là chỉ số tương tác riêng, còn tỷ lệ bỏ giỏ dùng mọi khách có giỏ. [Biểu đồ các chỉ số phễu](outputs/charts/02_funnel.png).
 
-**Liên hệ với giả thuyết:** Các tỷ lệ phễu là kết quả mô tả. Mục 5.2 kiểm định khác biệt tỷ lệ bỏ giỏ theo nhóm khách (H1a, H1b), còn mục 5.5 kiểm định tác động lên tỷ lệ mua (H3a).
+**Liên hệ với giả thuyết:** Các tỷ lệ phễu là kết quả mô tả. Mục 5.2 kiểm định khác biệt tỷ lệ bỏ giỏ theo nhóm khách (H1), còn mục 5.5 kiểm định tác động lên tỷ lệ mua (H3).
 
 Trong 2.789 phiên có giỏ, **1.622** không mua, **222** có mua nhưng số lượng mua ít hơn số lượng thêm, **550** mua bằng số lượng thêm và **395** mua nhiều hơn số lượng thêm ghi nhận. Hai cột số lượng là tổng ở cấp phiên. Chênh lệch giữa chúng chỉ dùng để mô tả số lượng quan sát được. Xem [bảng đối chiếu theo chiến dịch](outputs/02_cart_quantities.csv).
 
@@ -149,17 +147,17 @@ Phân tích được giới hạn ở 459 khách có giỏ thuộc nhóm đối 
 | Tháng | 0,106 | 0,924 | 1,000 | Không có ý nghĩa |
 | Các biến còn lại | 0,000–0,092 | 0,427–1,000 | 1,000 | Không có ý nghĩa |
 
-**Khác biệt mô tả.** Tỷ lệ bỏ giỏ là **77,0%** trong nhóm không có hạng thành viên (191 khách), **71,4%** ở Bronze (112), **60,3%** ở Gold (58) và **60,2%** ở Silver (98). Trong các phân khúc RFM, tỷ lệ quan sát dao động từ **59,6%** ở Champions đến **82,9%** ở Loyal. Những tỷ lệ này gợi ý nhóm cần khảo sát thêm. Kiểm định trên chín biến cho p Holm **0,082** với hạng thành viên và **0,494** với RFM, nên H1a và H1b đều chưa được ủng hộ ở mức 5%.
+**Khác biệt mô tả.** Tỷ lệ bỏ giỏ là **77,0%** trong nhóm không có hạng thành viên (191 khách), **71,4%** ở Bronze (112), **60,3%** ở Gold (58) và **60,2%** ở Silver (98). Trong các phân khúc RFM, tỷ lệ quan sát dao động từ **59,6%** ở Champions đến **82,9%** ở Loyal. Những tỷ lệ này gợi ý nhóm cần khảo sát thêm. Kiểm định trên chín biến cho p Holm **0,082** với hạng thành viên và **0,494** với RFM, nên H1 chưa được ủng hộ ở mức 5%.
 
 Kiểm tra điều kiện Chi-square cho thấy ô có tần số kỳ vọng thấp nhất là **9,02** và không có ô nào dưới 5 trong chín bảng. Cỡ mẫu và tỷ lệ từng mức được lưu trong [bảng tỷ lệ nền](outputs/03_baseline_rates.csv).
 
 **So sánh từng mức sau điều chỉnh.** Logistic trên cùng 459 khách kiểm soát đồng thời hồ sơ và bối cảnh truy cập. Mô hình dùng các biến lịch sử mua và chi tiêu gốc thay cho nhãn RFM. So với Bronze, Gold có OR **0,578** (KTC 95% **0,284–1,176**) và Silver có OR **0,627** (KTC 95% **0,344–1,143**). Hai ước lượng có hướng giảm odds không mua, nhưng khoảng tin cậy đều chứa 1 và từng hệ số chưa đạt ngưỡng Holm 5%. [Kết quả logistic theo từng hệ số](outputs/03_adjusted_baseline.csv).
 
-**Kiểm định chung cho H2.** Kiểm định tỷ số hợp lý bổ sung so sánh hai mô hình logistic trên đúng 459 khách và cùng bộ biến điều chỉnh. Mô hình đầy đủ có hạng thành viên, mô hình rút gọn bỏ cả biến này. Kết quả **χ²(3) = 8,71, p thô = 0,033** cho thấy tín hiệu ở cấp toàn biến. Đây là phép kiểm định bổ sung ngoài bảng hệ số của quy trình chạy chính. Kết quả có tính khám phá và chưa xác nhận hạng nào khác Bronze. H1a và H2 dùng hai phép kiểm định khác nhau. H1a so sánh tỷ lệ chưa điều chỉnh và xét Holm trên chín biến. H2 kiểm tra đóng góp chung của hạng thành viên trong mô hình có điều chỉnh.
+**Kiểm định chung cho H2.** Kiểm định tỷ số hợp lý bổ sung so sánh hai mô hình logistic trên đúng 459 khách và cùng bộ biến điều chỉnh. Mô hình đầy đủ có hạng thành viên, mô hình rút gọn bỏ cả biến này. Kết quả **χ²(3) = 8,71, p thô = 0,033** cho thấy tín hiệu ở cấp toàn biến. Đây là phép kiểm định bổ sung ngoài bảng hệ số của quy trình chạy chính. Kết quả có tính khám phá và chưa xác nhận hạng nào khác Bronze. H1 và H2 dùng hai phép kiểm định khác nhau. H1 so sánh tỷ lệ chưa điều chỉnh và xét Holm trên chín biến. H2 kiểm tra đóng góp chung của hạng thành viên trong mô hình có điều chỉnh.
 
 **Kết luận giả thuyết:**
 
-- **H1a và H1b chưa được ủng hộ.** Chưa bác bỏ H₀ về tỷ lệ bỏ giỏ bằng nhau theo hạng thành viên (p Holm = 0,082) hoặc theo RFM (p Holm = 0,494).
+- **H1 chưa được ủng hộ.** Chưa bác bỏ H₀ về tỷ lệ bỏ giỏ bằng nhau theo hạng thành viên (p Holm = 0,082) hoặc theo RFM (p Holm = 0,494).
 - **H2 có tín hiệu ủng hộ ở mức khám phá.** Phép kiểm định chung bác bỏ H₀ rằng tất cả hệ số của hạng thành viên bằng 0 ở ngưỡng 5% theo p thô. Các so sánh từng hạng với Bronze chưa đạt ngưỡng Holm.
 
 ### 5.3 Kiểm tra cân bằng trước chiến dịch
@@ -173,7 +171,7 @@ Kiểm tra điều kiện Chi-square cho thấy ô có tần số kỳ vọng th
 
 Tất cả nhóm có `|SMD|` lớn nhất dưới 0,1. Ví dụ, giá trị lớn nhất của email cá nhân hóa là **0,054**, cho thấy chênh lệch nhỏ trên các biến hồ sơ đã kiểm tra. Đây là chẩn đoán cân bằng quan sát được. Cơ sở để diễn giải tác động trong Bước 6 là thiết kế gán chiến dịch ngẫu nhiên. [Kết quả SMD đầy đủ](outputs/04_smd_full.csv).
 
-**Liên hệ với giả thuyết:** Kiểm tra cân bằng giúp đánh giá cơ sở so sánh trước khi kiểm định H3a và H3b ở mục 5.5.
+**Liên hệ với giả thuyết:** Kiểm tra cân bằng giúp đánh giá cơ sở so sánh trước khi kiểm định H3 ở mục 5.5.
 
 ### 5.4 Thêm giỏ và không mua trong phiên
 
@@ -308,8 +306,7 @@ Chi tiết về độ bất định của hai chỉ tiêu tài chính:
 
 **Kết luận giả thuyết:**
 
-- **H3a được ủng hộ.** Cả bốn chiến dịch đều có chênh lệch tỷ lệ mua dương và bác bỏ H₀ về chênh lệch bằng 0 so với đối chứng sau hiệu chỉnh Holm. Như vậy, kết quả đáp ứng điều kiện có ít nhất một chiến dịch làm tăng tỷ lệ mua.
-- **H3b được ủng hộ.** Bác bỏ H₀ về chênh lệch lợi nhuận ròng bằng 0 giữa email cá nhân hóa và đối chứng. Chênh lệch ước tính là **+£2,59/khách**, với p Holm < 0,001.
+**H3 được ủng hộ.** Trên toàn bộ khách được phân nhóm, cả bốn chiến dịch làm tăng tỷ lệ mua so với đối chứng, với mức tăng ước lượng từ 3,16 đến 7,56 điểm phần trăm. Email cá nhân hóa còn làm tăng lợi nhuận ròng bình quân 2,59 £/khách (KTC 95% từ 1,76 đến 3,42 £). Khi hiệu chỉnh Holm chung cho tám so sánh của H3 (bốn chiến dịch × hai chỉ tiêu), cả năm kết quả trên vẫn đạt mức ý nghĩa 5%. Bảng tác động chính trình bày p Holm riêng theo từng chỉ tiêu.
 
 ### 5.6 Nguồn tạo ra mức tăng chuyển đổi
 
@@ -326,7 +323,7 @@ Trong dữ liệu, mọi khách có mua đều đã thêm giỏ. Do đó, **tỷ
 
 **Ví dụ email cá nhân hóa.** Trong tổng chênh lệch quan sát **7,16 điểm phần trăm**, **1,79 điểm** gắn với tỷ lệ thêm giỏ cao hơn và **5,37 điểm** gắn với tỷ lệ mua cao hơn trong nhóm có giỏ. Qua bốn chiến dịch, thành phần sau chiếm **60–77%** theo cách phân rã này. Chiến dịch có thể làm thay đổi ai vào nhóm có giỏ, nên các nhóm có giỏ không còn là cùng một tập khách để so sánh trực tiếp. Phân rã giúp xác định chặng nên khảo sát thêm. Ước lượng tác động lên tỷ lệ mua trên toàn mẫu nằm ở mục 5.5.
 
-**Liên hệ với giả thuyết:** Phân rã giúp diễn giải chênh lệch tỷ lệ mua liên quan đến H3a. Kết luận kiểm định H3a dựa trên mô hình toàn mẫu ở mục 5.5.
+**Liên hệ với giả thuyết:** Phân rã giúp diễn giải chênh lệch tỷ lệ mua liên quan đến H3. Kết luận kiểm định H3 dựa trên mô hình toàn mẫu ở mục 5.5.
 
 ### 5.7 Hiệu quả kinh tế mô tả
 
@@ -345,7 +342,7 @@ Bảng này tính trung bình trực tiếp trong từng nhóm chiến dịch. C
 
 Email cá nhân hóa dẫn đầu về lợi nhuận ròng tăng thêm, ROMI và doanh thu 90 ngày tăng thêm theo thống kê mô tả. Giảm giá 10% có mức tăng tỷ lệ mua ước lượng cao hơn một chút ở Bước 6, nhưng lợi nhuận ròng tăng thêm quan sát thấp hơn (**£0,70/khách**). Quảng cáo MXH có doanh thu 90 ngày tăng thêm mô tả **£2,19/khách**, với chi phí **£0,68/khách**. Việc so sánh chi phí và lợi nhuận giải thích vì sao xếp hạng theo tỷ lệ mua có thể khác xếp hạng theo hiệu quả kinh tế.
 
-**Liên hệ với giả thuyết:** Lợi nhuận tăng thêm quan sát cùng hướng với H3b. Bằng chứng kiểm định nằm ở mục 5.5. ROMI bổ sung góc nhìn về chi phí cho quyết định triển khai.
+**Liên hệ với giả thuyết:** Lợi nhuận tăng thêm quan sát cùng hướng với H3. Bằng chứng kiểm định nằm ở mục 5.5. ROMI bổ sung góc nhìn về chi phí cho quyết định triển khai.
 
 ### 5.8 Tác động theo nhóm khách
 
@@ -407,11 +404,9 @@ Cả bốn quy tắc phân nhóm đều có lợi nhuận ngoài mẫu trung bì
 
 | Giả thuyết | Bằng chứng chính | Kết luận trong dữ liệu NovaRetail |
 |---|---|---|
-| H1a — Khác biệt tỷ lệ bỏ giỏ theo hạng thành viên | Chi-square trên khách đối chứng có giỏ, p Holm = 0,082 | Chưa được ủng hộ ở mức 5% |
-| H1b — Khác biệt tỷ lệ bỏ giỏ theo RFM | Chi-square trên cùng mẫu, p Holm = 0,494 | Chưa được ủng hộ ở mức 5% |
+| H1 — Khác biệt theo hạng thành viên hoặc RFM | Trong 459 khách đối chứng có giỏ, p Holm lần lượt là 0,082 và 0,494 | Chưa được ủng hộ ở mức 5% |
 | H2 — Liên hệ chung của hạng thành viên sau điều chỉnh | Kiểm định tỷ số hợp lý bổ sung, χ²(3) = 8,71, p thô = 0,033 | Có tín hiệu khám phá ở cấp toàn biến. Chưa xác nhận hạng cụ thể khác Bronze |
-| H3a — Tác động lên tỷ lệ mua | Cả bốn hệ số mua đều dương và p Holm < 0,05 | Được ủng hộ |
-| H3b — Email cá nhân hóa tăng lợi nhuận ròng | +£2,59/khách, KTC 95% £1,76–£3,42, p Holm < 0,001 | Được ủng hộ |
+| H3 — Ít nhất một chiến dịch tăng tỷ lệ mua hoặc lợi nhuận ròng | Cả bốn chiến dịch tăng tỷ lệ mua. Email cá nhân hóa tăng thêm 2,59 £ lợi nhuận ròng/khách. Cả năm kết quả đạt ngưỡng Holm chung cho tám so sánh | Được ủng hộ |
 | H4 — Tác động lên lợi nhuận khác theo nhóm | p Holm nhỏ nhất của bốn kiểm định tương tác về lợi nhuận = 0,361 | Chưa được ủng hộ ở mức 5% |
 
 ### 6.2 Thảo luận kết quả
