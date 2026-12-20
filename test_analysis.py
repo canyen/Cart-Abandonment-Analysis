@@ -24,9 +24,20 @@ def test_real_data_checks(tmp_path):
     shuffled = a.rfm(df.drop(columns=["R", "F", "M", "rfm_segment"]).sample(frac=1, random_state=1))
     assert shuffled.set_index("customer_id")["rfm_segment"].equals(
         df.set_index("customer_id")["rfm_segment"].loc[shuffled["customer_id"]])
+    assert a.cart_quantity_audit(df).loc["TOTAL"].tolist() == [1622, 222, 550, 395, 2789]
     a.save_charts(a.funnel(df), a.campaign_effects(df), d, e, tmp_path)
     assert {p.name for p in tmp_path.iterdir()} == {
         f"{name}.{ext}"
         for name in ["02_funnel", "05_financial_effects", "05_conversion_decomposition", "06_economics"]
         for ext in ["svg", "png"]
     }
+
+
+def test_rfm_holdout_uses_only_training_reference():
+    df = a.load()
+    train = df[df["month"] <= 9]
+    test = df[df["month"] > 9]
+    first = test.iloc[:1]
+    assert a.rfm(first, reference=train)["rfm_segment"].equals(
+        a.rfm(test, reference=train).loc[first.index, "rfm_segment"]
+    )

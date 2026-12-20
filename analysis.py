@@ -60,10 +60,18 @@ def load(path=DATA):
 
 
 # ---------- Bước 1: chấm điểm và tạo phân khúc RFM ----------
-def rfm(df):
+def rfm(df, reference=None):
     df = df.copy()
     b = df[df["new_customer"] == 0]
-    quint = lambda s: np.ceil(s.rank(pct=True) * 5).astype(int)  # khách bằng giá trị nhận cùng điểm, không phụ thuộc thứ tự dòng
+    reference = b if reference is None else reference[reference["new_customer"] == 0]
+
+    def quint(s):
+        values = np.sort(reference[s.name].to_numpy())
+        left = np.searchsorted(values, s, side="left")
+        right = np.searchsorted(values, s, side="right")
+        rank = (left + right + (right > left)) / 2
+        return np.clip(np.ceil(rank / len(values) * 5), 1, 5).astype(int)
+
     r, f, m = 6 - quint(b["days_since_last_purchase"]), quint(b["previous_purchases"]), quint(b["historical_spend_gbp"])
     df.loc[b.index, ["R", "F", "M"]] = np.c_[r, f, m]
     seg = np.select(
@@ -85,6 +93,22 @@ def funnel(df):
     return g
 
 
+def cart_quantity_audit(df):
+    """Đối chiếu hai tổng số lượng ở cấp phiên."""
+    d = df[df["has_cart"] == 1].copy()
+    gap = d["items_purchased"] - d["cart_additions"]
+    d["quantity_status"] = np.select(
+        [d["converted"] == 0, gap < 0, gap == 0],
+        ["no_purchase", "purchased_less", "purchased_equal"],
+        default="purchased_more",
+    )
+    counts = pd.crosstab(d["arm"], d["quantity_status"]).reindex(
+        columns=["no_purchase", "purchased_less", "purchased_equal", "purchased_more"], fill_value=0
+    )
+    counts.loc["TOTAL"] = counts.sum()
+    return counts.assign(with_cart=counts.sum(axis=1))
+
+
 # ---------- Bước 3: tỷ lệ bỏ giỏ nền theo nhóm con (chỉ nhóm đối chứng) ----------
 SUBGROUPS = ["loyalty_tier", "new_customer", "device_type", "traffic_source", "age_group",
              "region", "preferred_category", "rfm_segment", "month"]
@@ -95,13 +119,21 @@ def baseline_subgroups(df):
     rates, tests = [], []
     for v in SUBGROUPS:
         tab = pd.crosstab(d[v], d["abandoned"])
-        chi2, p, dof, _ = chi2_contingency(tab)
-        tests.append(dict(variable=v, chi2=chi2, dof=dof, p=p, cramers_v=np.sqrt(chi2 / len(d))))  # bảng k x 2
+        chi2, p, dof, expected = chi2_contingency(tab)
+        tests.append(dict(variable=v, chi2=chi2, dof=dof, p=p, cramers_v=np.sqrt(chi2 / len(d)),
+                          min_expected=expected.min(), share_expected_lt_5=(expected < 5).mean()))
         r = d.groupby(v)["abandoned"].agg(n="size", abandon_rate="mean").reset_index().rename(columns={v: "level"})
         rates.append(r.assign(variable=v))
     tests = pd.DataFrame(tests)
     tests["p_holm"] = multipletests(tests["p"], method="holm")[1]
     return pd.concat(rates)[["variable", "level", "n", "abandon_rate"]], tests
+
+
+def adjusted_baseline(df):
+    """Logistic đa biến ở khách có giỏ trong nhóm đối chứng."""
+    data = df[(df["arm"] == "control") & (df["has_cart"] == 1)]
+    _, odds = fit_logit(data, "abandoned", COVARS)
+    return odds.assign(p_holm=multipletests(odds["p"], method="holm")[1])
 
 
 # ---------- Bước 4: kiểm tra cân bằng (SMD) ----------
@@ -169,7 +201,11 @@ def interactions(df):
     rows = []
     for y in ["gross_profit_gbp", "converted"]:
         for m in MODERATORS:
-            res = smf.ols(f"{y} ~ {TREAT} * {mod_term(m)} + {COVARS}", df).fit(cov_type="HC3")
+            # Phân khúc Never purchased đã chứa thông tin new_customer.
+            covars = COVARS
+            if m == "rfm_segment":
+                covars = " + ".join(term for term in COVARS.split(" + ") if term != "new_customer")
+            res = smf.ols(f"{y} ~ {TREAT} * {mod_term(m)} + {covars}", df).fit(cov_type="HC3")
             names = [n for n in res.params.index if ":" in n and n.startswith(TREAT)]
             R = np.zeros((len(names), len(res.params)))
             for i, n in enumerate(names):
@@ -198,14 +234,42 @@ def segments(df):
     return seg
 
 
-# ---------- Bước 8: mô hình bỏ giỏ (khách có giỏ) ----------
+# ---------- Bước 8: hai mô hình logistic theo giai đoạn ----------
+def fit_logit(data, outcome, predictors):
+    result = smf.logit(f"{outcome} ~ {predictors}", data).fit(disp=0)
+    ci = result.conf_int()
+    odds = pd.DataFrame({"odds_ratio": np.exp(result.params), "ci_low": np.exp(ci[0]),
+                         "ci_high": np.exp(ci[1]), "p": result.pvalues}).drop("Intercept")
+    return result, odds
+
+
+def stage_logit(data, outcome):
+    return fit_logit(data, outcome, f"{TREAT} + {COVARS} + {' + '.join(SESSION)}")
+
+
+def compare_cart_stages(add_odds, abandon_odds):
+    if not add_odds.index.equals(abandon_odds.index):
+        raise ValueError("Hai mô hình cần cùng hệ số và nhóm tham chiếu để đối chiếu.")
+
+    comparison = add_odds.add_prefix("add_").join(abandon_odds.add_prefix("abandon_"))
+    for stage in ("add", "abandon"):
+        comparison[f"{stage}_p_holm"] = multipletests(comparison[f"{stage}_p"], method="holm")[1]
+
+    def direction(ratio):
+        return np.select([ratio > 1, ratio < 1], ["Tăng", "Giảm"], default="Bằng 1")
+
+    comparison["add_direction"] = direction(comparison["add_odds_ratio"])
+    comparison["abandon_direction"] = direction(comparison["abandon_odds_ratio"])
+    comparison["both_increase_holm"] = (
+        (comparison["add_odds_ratio"] > 1) & (comparison["abandon_odds_ratio"] > 1)
+        & (comparison["add_p_holm"] < 0.05) & (comparison["abandon_p_holm"] < 0.05)
+    )
+    return comparison.sort_values("both_increase_holm", ascending=False, kind="stable")
+
+
 def abandonment_model(df):
     d = df[df["has_cart"] == 1]
-    # Chỉ biến hồ sơ + nhóm chiến dịch + hành vi trong phiên; không dùng biến sau mua / 90 ngày
-    logit = smf.logit(f"abandoned ~ {TREAT} + {COVARS} + {' + '.join(SESSION)}", d).fit(disp=0)
-    ci = logit.conf_int()
-    odds = pd.DataFrame({"odds_ratio": np.exp(logit.params), "ci_low": np.exp(ci[0]),
-                         "ci_high": np.exp(ci[1]), "p": logit.pvalues}).drop("Intercept")
+    logit, odds = stage_logit(d, "abandoned")
 
     cat, num = CAT + ["arm"], NUM + SESSION
     pipe = make_pipeline(ColumnTransformer([("cat", OneHotEncoder(handle_unknown="ignore"), cat),
@@ -222,31 +286,62 @@ def abandonment_model(df):
     return odds, perf
 
 
+def prediction_time_check(df):
+    """So sánh AUC trên cùng tập kiểm tra theo thời gian trong mỗi giai đoạn."""
+    rows = []
+    for outcome, data in [("has_cart", df), ("abandoned", df[df["has_cart"] == 1])]:
+        early = data["month"] <= 9
+        y = data[outcome]
+        cat = CAT + ["arm"]
+        for feature_set, num in [("profile_and_arm", NUM), ("full_session", NUM + SESSION)]:
+            X = data[cat + num]
+            model = make_pipeline(ColumnTransformer([("cat", OneHotEncoder(handle_unknown="ignore"), cat),
+                                                     ("num", StandardScaler(), num)]),
+                                  LogisticRegression(max_iter=2000))
+            model.fit(X[early], y[early])
+            auc = roc_auc_score(y[~early], model.predict_proba(X[~early])[:, 1])
+            rows.append(dict(outcome=outcome, feature_set=feature_set, n_train=int(early.sum()),
+                             n_test=int((~early).sum()), test_rate=y[~early].mean(), test_auc=auc))
+    return pd.DataFrame(rows).set_index(["outcome", "feature_set"])
+
+
 # ---------- Bước 9: đánh giá phương án chọn chiến dịch ngoài mẫu bằng IPW ----------
 def ipw_value(arm, y, p, chosen):
     """Lợi nhuận/khách kỳ vọng nếu áp chính sách `chosen`, ước lượng từ dữ liệu gán ngẫu nhiên."""
     return float(np.mean((np.asarray(arm) == np.asarray(chosen)) * np.asarray(y) / np.asarray(p)))
 
 
-def targeting(df, moderators, n_splits=200, y="gross_profit_gbp"):
+def targeting(df, moderators, n_splits=200, y="gross_profit_gbp", min_arm_n=20):
     p = df["arm"].map(df["arm"].value_counts(normalize=True)).to_numpy()
     rng = np.random.default_rng(SEED)
     rows = []
-    for s in range(n_splits):
+    def choose_rule(data, moderator):
+        stats = data.groupby([moderator, "arm"])[y].agg(["mean", "size"])
+        eligible = stats["mean"].where(stats["size"] >= min_arm_n).unstack().dropna(how="all")
+        return eligible.idxmax(axis=1)
+
+    for _ in range(n_splits):
         train = rng.random(len(df)) < 0.5
         tr, te, p_te = df[train], df[~train], p[~train]
         best = tr.groupby("arm")[y].mean().idxmax()
         base = ipw_value(te["arm"], te[y], p_te, best)
+        rfm_tr, rfm_te = (rfm(tr), rfm(te, reference=tr)) if "rfm_segment" in moderators else (tr, te)
         for m in moderators:
-            rule = tr.groupby([m, "arm"])[y].mean().unstack().idxmax(axis=1)
-            chosen = te[m].map(rule).fillna(best)
+            fit_data, holdout = (rfm_tr, rfm_te) if m == "rfm_segment" else (tr, te)
+            rule = choose_rule(fit_data, m)
+            mapped = holdout[m].map(rule)
+            chosen = mapped.fillna(best)
             val = ipw_value(te["arm"], te[y], p_te, chosen)
-            rows.append(dict(moderator=m, baseline_best_arm=base, targeted=val, gain=val - base))
+            rows.append(dict(moderator=m, baseline_best_arm=base, targeted=val, gain=val - base,
+                             fallback_share=mapped.isna().mean()))
     r = pd.DataFrame(rows)
     out = r.groupby("moderator").agg(baseline_best_arm=("baseline_best_arm", "mean"), targeted=("targeted", "mean"),
                                      gain=("gain", "mean"), gain_sd=("gain", "std"),
+                                     gain_p025=("gain", lambda g: g.quantile(0.025)),
+                                     gain_p975=("gain", lambda g: g.quantile(0.975)),
+                                     fallback_share=("fallback_share", "mean"),
                                      win_share=("gain", lambda g: (g > 0).mean()))
-    out["rule_full_data"] = [df.groupby([m, "arm"])[y].mean().unstack().idxmax(axis=1).to_dict() for m in out.index]
+    out["rule_full_data"] = [choose_rule(df, m).to_dict() for m in out.index]
     return out
 
 
@@ -354,15 +449,18 @@ def main():
 
     def show(title, table, name):
         table.to_csv(OUT / f"{name}.csv", encoding="utf-8-sig")
-        text = f"\n=== {title} ===\n{table.to_string()}"
+        table_text = "\n".join(line.rstrip() for line in table.to_string().splitlines())
+        text = f"\n=== {title} ===\n{table_text}"
         print(text)
         lines.append(text)
 
     funnel_table = funnel(df)
     show("B2. Phễu toàn bộ mẫu và theo nhóm chiến dịch", funnel_table, "02_funnel")
+    show("B2. Đối chiếu số lượng thêm giỏ và mua", cart_quantity_audit(df), "02_cart_quantities")
     rates, tests = baseline_subgroups(df)
     show("B3. Tỷ lệ bỏ giỏ nền theo nhóm con (đối chứng)", rates, "03_baseline_rates")
     show("B3. Chi-square + Cramér's V + Holm", tests, "03_chi_square")
+    show("B3. Logistic đa biến trên nhóm đối chứng có giỏ", adjusted_baseline(df), "03_adjusted_baseline")
     smd, bal = balance(df)
     smd.to_csv(OUT / "04_smd_full.csv", encoding="utf-8-sig")
     show("B4. Cân bằng: |SMD| lớn nhất mỗi nhóm (yêu cầu < 0,1)", bal, "04_balance")
@@ -378,9 +476,14 @@ def main():
     for m in MODERATORS:
         show(f"B7. Chênh lệch lợi nhuận mô tả so với đối chứng theo {m}", effect_by_level(df, m), f"07_effect_by_{m}")
     show("B7. Mô tả theo RFM: bỏ giỏ nền và chênh lệch lợi nhuận theo chiến dịch", segments(df), "07_rfm_segments")
+    _, add_odds = stage_logit(df, "has_cart")
     odds, perf = abandonment_model(df)
-    show("B8. Hồi quy logistic bỏ giỏ: odds ratio", odds, "08_logit_odds")
-    show("B8. Độ ổn định / khái quát hóa", perf, "08_model_performance")
+    comparison = compare_cart_stages(add_odds, odds)
+    show("B8A. Thêm giỏ trên toàn mẫu: odds ratio", add_odds, "08_add_cart_odds")
+    show("B8B. Không mua trong phiên ở khách có giỏ: odds ratio", odds, "08_logit_odds")
+    show("B8B. Độ ổn định / khái quát hóa", perf, "08_model_performance")
+    show("B8C. Đối chiếu thêm giỏ và không mua trong phiên", comparison, "08_cart_stage_comparison")
+    show("B8D. Đánh giá theo thời điểm có dữ liệu", prediction_time_check(df), "08_prediction_time")
     tgt = targeting(df, MODERATORS)
     sig = inter[inter["outcome"] == "gross_profit_gbp"].set_index("moderator")["significant"]
     tgt.insert(0, "interaction_significant", sig)  # chỉ khẳng định khi tương tác có ý nghĩa (bước 7)

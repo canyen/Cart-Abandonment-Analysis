@@ -20,7 +20,7 @@ Tất cả chiến dịch đều làm tăng có ý nghĩa thống kê tỷ lệ 
 - Tăng doanh thu 90 ngày: **£4,60/khách**; KTC 95%: **£2,08–£7,12**.
 - Chi phí bình quân: **£0,07/khách**; ROMI mô tả: **38,0 lần** theo định nghĩa của dự án.
 
-Không có bằng chứng thống kê rằng hiệu quả chiến dịch khác nhau theo hạng thành viên, thiết bị, trạng thái khách mới/cũ hoặc phân khúc RFM. Đánh giá chính sách ngoài mẫu bằng IPW cũng cho thấy các quy tắc nhắm mục tiêu theo nhóm làm giảm lợi nhuận ước tính từ **£0,03 đến £0,34/khách** so với áp dụng email cá nhân hóa cho toàn bộ khách hàng.
+Không có bằng chứng thống kê rằng hiệu quả chiến dịch khác nhau theo hạng thành viên, thiết bị, trạng thái khách mới/cũ hoặc phân khúc RFM. Đánh giá ngoài mẫu bằng IPW cho thấy bốn quy tắc nhắm theo nhóm có lợi nhuận ước tính trung bình thấp hơn từ **£0,03 đến £0,39/khách** so với phương án dùng email cá nhân hóa cho toàn bộ khách hàng.
 
 **Khuyến nghị chính:** Trong phạm vi bộ dữ liệu này, chọn **email cá nhân hóa cho toàn bộ khách hàng**. Chưa nên triển khai quy tắc phân chiến dịch theo nhóm con khi chưa có bằng chứng về tương tác và chưa xác nhận kết quả trên dữ liệu thực tế.
 
@@ -87,14 +87,14 @@ Quy trình giữ `None` trong `loyalty_tier` làm nhãn cho nhóm khách không 
 | Bước | Phương pháp |
 | --- | --- |
 | **1. Chuẩn bị dữ liệu** | Xử lý ngày tháng và mã `999`, giữ nhãn `None`, tạo biến phân tích và phân khúc RFM. |
-| **2. Phân tích phễu** | Thống kê khách không thoát nhanh, thêm giỏ, mua và tỷ lệ bỏ giỏ trên toàn bộ mẫu và theo chiến dịch. |
-| **3. Phân tích bỏ giỏ nền** | Trong nhóm đối chứng, so sánh tỷ lệ bỏ giỏ của khách đã thêm giỏ theo đặc điểm khách hàng bằng kiểm định Chi-square, Cramér’s V và hiệu chỉnh Holm. |
+| **2. Phân tích phễu** | Thống kê khách không thoát nhanh, thêm giỏ, mua và tỷ lệ bỏ giỏ. Đối chiếu số lượng mua và số lượng thêm ở cấp phiên. |
+| **3. Phân tích bỏ giỏ nền** | Trong nhóm đối chứng có giỏ, báo cáo cỡ mẫu, tỷ lệ, Chi-square, tần số kỳ vọng, Cramér’s V và p Holm. Dùng logistic đa biến để kiểm tra các mối liên hệ sau điều chỉnh theo hồ sơ. |
 | **4. Kiểm tra cân bằng** | Tính chênh lệch trung bình chuẩn hóa (SMD) giữa từng nhóm chiến dịch và nhóm đối chứng. Dùng ngưỡng \|SMD\| < 0,1 để nhận diện mức cân bằng tương đối của các đặc điểm quan sát được. |
 | **5. Tác động chiến dịch** | Ước lượng chênh lệch so với đối chứng về tỷ lệ thêm giỏ, tỷ lệ mua, lợi nhuận mỗi khách và doanh thu 90 ngày bằng OLS có biến kiểm soát và sai số chuẩn vững HC3. Hiệu chỉnh Holm theo từng chỉ tiêu. Phân rã **mô tả** chênh lệch tỷ lệ mua. |
 | **6. Hiệu quả kinh tế** | Tính chi phí mỗi khách, lợi nhuận tăng thêm sau chi phí tiếp thị và ROMI dựa trên lợi nhuận tăng thêm trước chi phí tiếp thị. |
 | **7. Tác động theo nhóm khách** | Dùng kiểm định Wald cho tương tác giữa chiến dịch và hạng thành viên, thiết bị, trạng thái khách mới/cũ hoặc phân khúc RFM. Đánh giá ý nghĩa bằng giá trị *p* sau hiệu chỉnh Holm. |
-| **8. Mô hình bỏ giỏ** | Dùng hồi quy logistic trên khách đã thêm giỏ, với đặc điểm khách hàng, chiến dịch và hành vi trong phiên. Đánh giá AUC qua kiểm định chéo và kiểm tra trên giai đoạn sau. |
-| **9. Đánh giá phương án chọn chiến dịch** | Qua 200 lần chia ngẫu nhiên, chọn các phương án trên một phần mẫu và dùng trọng số nghịch đảo xác suất phân bổ (IPW) trên phần giữ lại để so sánh lợi nhuận ước tính giữa chọn chiến dịch theo nhóm và áp dụng một chiến dịch tốt nhất cho tất cả. |
+| **8. Thêm giỏ và không mua trong phiên** | Đối chiếu hai mô hình logistic trên toàn mẫu và trên nhóm có giỏ. Trên giai đoạn giữ lại, so sánh AUC khi chỉ dùng hồ sơ và nhóm chiến dịch với AUC khi có thêm số liệu cả phiên. |
+| **9. Đánh giá phương án chọn chiến dịch** | Qua 200 lần chia, học quy tắc và ngưỡng RFM trên tập huấn luyện rồi đánh giá lợi nhuận bằng IPW trên tập giữ lại. Áp dụng ngưỡng cỡ mẫu và báo cáo phân bố chênh lệch qua các lần chia. |
 
 Các mô hình tác động kiểm soát khu vực, nhóm tuổi, thiết bị, nguồn truy cập, hạng thành viên, danh mục yêu thích, thâm niên khách hàng, số lần mua trước đây, recency, trạng thái khách mới và chi tiêu lịch sử. Mô hình bỏ giỏ bổ sung hành vi có sẵn trong phiên nhưng loại bỏ toàn bộ biến sau mua và kết quả 90 ngày.
 
@@ -119,6 +119,8 @@ Bước 1 được trình bày ở mục 3.3–3.5. Kết quả bước 5 gồm 
 
 Hai nhóm có tỷ lệ bỏ giỏ mô tả thấp nhất là giảm giá 10% và email cá nhân hóa. Tuy nhiên, tỷ lệ này chỉ được tính trên những người đã có giỏ; đánh giá nhân quả của chiến dịch cần dựa thêm vào tỷ lệ thêm giỏ, tỷ lệ mua và mô hình tác động ở phần 5.4.
 
+Trong 2.789 phiên có giỏ, **1.622** không mua, **222** có mua nhưng số lượng mua ít hơn số lượng thêm, **550** mua bằng số lượng thêm và **395** mua nhiều hơn số lượng thêm ghi nhận. Hai cột số lượng là tổng ở cấp phiên. Chênh lệch giữa chúng chỉ dùng để mô tả số lượng quan sát được. Xem [bảng đối chiếu theo chiến dịch](outputs/02_cart_quantities.csv).
+
 ### 5.2 Tỷ lệ bỏ giỏ nền theo nhóm khách
 
 Phân tích được giới hạn ở 459 khách có giỏ thuộc nhóm đối chứng để tránh trộn tác động của chiến dịch vào đặc điểm nền. Không biến nào có liên hệ với bỏ giỏ ở mức 5% sau hiệu chỉnh Holm.
@@ -132,6 +134,10 @@ Phân tích được giới hạn ở 459 khách có giỏ thuộc nhóm đối 
 | Các biến còn lại | 0,000–0,092 | 0,427–1,000 | 1,000 | Không có ý nghĩa |
 
 Về mặt mô tả, nhóm không có hạng thành viên có tỷ lệ bỏ giỏ cao nhất trong biến này, khoảng 77,0%; nhưng không nên diễn giải đây là khác biệt đã được xác nhận thống kê.
+
+Kiểm tra điều kiện Chi-square cho thấy ô có tần số kỳ vọng thấp nhất là **9,02** và không có ô nào dưới 5 trong chín bảng. Cỡ mẫu và tỷ lệ từng mức được lưu trong [bảng tỷ lệ nền](outputs/03_baseline_rates.csv).
+
+**Kiểm tra đa biến.** Logistic trên cùng 459 khách điều chỉnh đồng thời các đặc điểm hồ sơ trước chiến dịch. Mô hình sử dụng lịch sử mua và chi tiêu thay cho nhãn RFM để tránh đưa cùng một thông tin vào hai dạng. Nguồn giới thiệu có OR **0,502** so với truy cập trực tiếp (KTC 95% **0,230–1,098**, p thô **0,085**). Đây là hệ số có p thô nhỏ nhất. Không hệ số nào đạt ngưỡng Holm 5%. Với mẫu này, các chênh lệch mô tả chưa đủ chính xác để xác nhận một yếu tố nền cụ thể. Xem [kết quả logistic điều chỉnh](outputs/03_adjusted_baseline.csv).
 
 ### 5.3 Kiểm tra cân bằng trước chiến dịch
 
@@ -181,7 +187,7 @@ Mức tăng tỷ lệ mua được tách thành hai thành phần: tăng số kh
 | Quảng cáo MXH trả phí | +4,94 điểm % | +1,68 | +3,26 | 34,0% |
 | Giảm giá 10% | +7,42 điểm % | +1,68 | +5,74 | 22,7% |
 
-Như vậy, **60–77% mức tăng chuyển đổi đến từ việc khách đã có giỏ hoàn tất mua tốt hơn**, không chỉ từ việc tạo thêm giỏ hàng.
+Trong phép phân rã này, **60–77% chênh lệch tỷ lệ mua** thuộc thành phần gắn với tỷ lệ mua cao hơn trong nhóm có giỏ. Chiến dịch có thể thay đổi thành phần khách thêm giỏ, nên hai nhóm có giỏ có thể khác nhau. Các thành phần của phép phân rã dùng để mô tả chênh lệch. Ước lượng tác động lên tỷ lệ mua trên toàn mẫu nằm ở mục 5.4.
 
 ### 5.6 Hiệu quả kinh tế mô tả
 
@@ -201,6 +207,8 @@ Email cá nhân hóa vừa có lợi nhuận tăng thêm lớn nhất, vừa có
 ### 5.7 Tác động theo nhóm khách
 
 Tám kiểm định tương tác được thực hiện cho hai kết quả (lợi nhuận và chuyển đổi) với bốn biến phân nhóm. Không kiểm định nào có ý nghĩa sau Holm.
+
+Trong mô hình tương tác với RFM, trạng thái khách chưa từng mua đã được thể hiện bằng phân khúc `Never purchased`. Bỏ biến `new_customer` khỏi riêng công thức này để tránh hai cột chứa cùng thông tin.
 
 | Nhóm con | p Holm cho lợi nhuận | p Holm cho chuyển đổi | Có bằng chứng khác biệt tác động? |
 |---|---:|---:|:---:|
@@ -227,45 +235,144 @@ Các phân khúc được tạo khi chuẩn bị dữ liệu (mục 3.5). Bảng
 
 Email thường có lợi nhuận trung bình cao nhất trong nhóm Loyal. Kiểm định tương tác chiến dịch × RFM chưa cho thấy bằng chứng về khác biệt tác động, nên kết quả mô tả này chưa đủ cơ sở để chọn email thường riêng cho nhóm Loyal.
 
-### 5.8 Mô hình dự báo bỏ giỏ
+### 5.8 Thêm giỏ và không mua trong phiên
 
-Mô hình được xây dựng trên 2.789 khách có giỏ, trong đó tỷ lệ bỏ giỏ là 58,2%.
+Hai mô hình logistic dùng cùng bộ biến hồ sơ, nhóm chiến dịch và hành vi tổng hợp trong phiên. OR trên 1 biểu thị odds của kết quả đang xét cao hơn và OR dưới 1 biểu thị odds thấp hơn khi giữ cố định các biến khác. Hai bảng kết quả trình bày đủ 35 hệ số của mỗi mô hình. KTC 95% là khoảng tin cậy chưa hiệu chỉnh nhiều phép thử. Cột p Holm dùng để xác định hệ số đạt ngưỡng 5% trong từng mô hình.
 
-| Chỉ số | Kết quả |
-|---|---:|
-| AUC kiểm định chéo trung bình | 0,658 |
-| Độ lệch chuẩn AUC | 0,020 |
-| AUC kiểm tra theo thời gian T10–T12 | 0,643 |
-| McFadden pseudo-R² | 0,077 |
+#### 5.8.1 Yếu tố liên quan đến thêm giỏ (`has_cart`)
 
-Khả năng phân loại ở mức **trung bình**, với kết quả theo thời gian gần kiểm định chéo, cho thấy độ ổn định tương đối nhưng chưa đủ mạnh cho tự động hóa quyết định quan trọng.
+Trên 10.000 khách, 2.789 khách (27,9%) có `cart_additions > 0` và được gán `has_cart = 1`. Hạng Gold và Silver có odds thêm giỏ cao hơn hạng Bronze lần lượt khoảng **42,5%** và **28,1%**. Mỗi lượt xem trang sản phẩm tăng thêm và mỗi phút phiên tăng thêm đi cùng odds thêm giỏ cao hơn lần lượt **14,9%** và **7,6%**. Cả bốn hệ số đạt ngưỡng Holm 5%.
 
-Các yếu tố có p < 0,05 trong mô hình logistic:
+| Yếu tố hoặc mức so sánh | OR thêm giỏ | KTC 95% | p Holm | Đạt ngưỡng 5% |
+|---|---:|---:|---:|---|
+| Giảm giá 10% so với đối chứng | 1,0543 | 0,9035–1,2303 | 1,0000 | Chưa đạt |
+| Email thường so với đối chứng | 1,0526 | 0,9044–1,2250 | 1,0000 | Chưa đạt |
+| Quảng cáo MXH so với đối chứng | 1,1306 | 0,9746–1,3115 | 1,0000 | Chưa đạt |
+| Email cá nhân hóa so với đối chứng | 1,0804 | 0,9292–1,2562 | 1,0000 | Chưa đạt |
+| Khu vực Midlands so với London | 1,0429 | 0,9044–1,2027 | 1,0000 | Chưa đạt |
+| Khu vực North so với London | 1,1059 | 0,9631–1,2698 | 1,0000 | Chưa đạt |
+| Khu vực Scotland so với London | 1,0484 | 0,8851–1,2418 | 1,0000 | Chưa đạt |
+| Khu vực South so với London | 1,0982 | 0,9601–1,2562 | 1,0000 | Chưa đạt |
+| Khu vực Wales so với London | 1,0541 | 0,8595–1,2929 | 1,0000 | Chưa đạt |
+| Tuổi 25–34 so với 18–24 | 0,9285 | 0,8004–1,0770 | 1,0000 | Chưa đạt |
+| Tuổi 35–44 so với 18–24 | 0,9035 | 0,7764–1,0513 | 1,0000 | Chưa đạt |
+| Tuổi 45–54 so với 18–24 | 0,9805 | 0,8366–1,1492 | 1,0000 | Chưa đạt |
+| Tuổi 55+ so với 18–24 | 0,8508 | 0,7179–1,0084 | 1,0000 | Chưa đạt |
+| Thiết bị Mobile so với Desktop | 1,0634 | 0,9603–1,1776 | 1,0000 | Chưa đạt |
+| Thiết bị Tablet so với Desktop | 1,1344 | 0,9495–1,3552 | 1,0000 | Chưa đạt |
+| Nguồn truy cập Organic Search so với Direct | 1,0609 | 0,9304–1,2096 | 1,0000 | Chưa đạt |
+| Nguồn truy cập Paid Search so với Direct | 0,9993 | 0,8667–1,1522 | 1,0000 | Chưa đạt |
+| Nguồn truy cập Referral so với Direct | 0,9941 | 0,8338–1,1851 | 1,0000 | Chưa đạt |
+| Nguồn truy cập Social so với Direct | 0,9839 | 0,8472–1,1426 | 1,0000 | Chưa đạt |
+| Hạng thành viên Gold so với Bronze | 1,4252 | 1,2013–1,6909 | 0,0016 | Có |
+| Hạng thành viên không có hạng so với Bronze | 0,9181 | 0,8187–1,0296 | 1,0000 | Chưa đạt |
+| Hạng thành viên Silver so với Bronze | 1,2807 | 1,1178–1,4674 | 0,0116 | Có |
+| Danh mục ưa thích Electronics so với Beauty | 0,9876 | 0,8512–1,1458 | 1,0000 | Chưa đạt |
+| Danh mục ưa thích Fashion so với Beauty | 0,9663 | 0,8409–1,1104 | 1,0000 | Chưa đạt |
+| Danh mục ưa thích Home so với Beauty | 0,8403 | 0,7249–0,9741 | 0,6504 | Chưa đạt |
+| Danh mục ưa thích Sports so với Beauty | 0,8704 | 0,7390–1,0252 | 1,0000 | Chưa đạt |
+| Thêm 1 tháng thâm niên khách hàng | 0,9982 | 0,9944–1,0021 | 1,0000 | Chưa đạt |
+| Thêm 1 lần mua trước đây | 1,0412 | 0,9975–1,0868 | 1,0000 | Chưa đạt |
+| Thêm 1 ngày từ lần mua gần nhất | 1,0006 | 0,9995–1,0017 | 1,0000 | Chưa đạt |
+| Khách mới so với khách cũ | 0,9784 | 0,8001–1,1964 | 1,0000 | Chưa đạt |
+| Thêm £1 chi tiêu lịch sử | 0,9994 | 0,9987–1,0000 | 1,0000 | Chưa đạt |
+| Có nhấp so với không nhấp chiến dịch | 1,1412 | 1,0096–1,2900 | 1,0000 | Chưa đạt |
+| Thêm 1 lượt xem trang | 1,0304 | 0,9863–1,0766 | 1,0000 | Chưa đạt |
+| Thêm 1 lượt xem trang sản phẩm | 1,1488 | 1,0812–1,2205 | 0,0002 | Có |
+| Thêm 1 phút trong phiên | 1,0762 | 1,0553–1,0975 | < 0,0001 | Có |
 
-| Yếu tố | Odds ratio | KTC 95% | Diễn giải có điều kiện trên các biến còn lại |
-|---|---:|---:|---|
-| Giảm giá 10% | 0,60 | 0,45–0,79 | Odds bỏ giỏ thấp hơn đối chứng |
-| Email cá nhân hóa | 0,63 | 0,48–0,83 | Odds bỏ giỏ thấp hơn đối chứng |
-| Có nhấp chiến dịch | 0,80 | 0,65–0,98 | Liên hệ với odds bỏ giỏ thấp hơn |
-| Mỗi sản phẩm được xem thêm | 0,83 | 0,75–0,91 | Liên hệ với odds bỏ giỏ thấp hơn |
-| Mỗi phút phiên tăng thêm | 0,94 | 0,91–0,97 | Liên hệ với odds bỏ giỏ thấp hơn |
-| Khu vực Scotland | 0,73 | 0,54–0,98 | Thấp hơn nhóm khu vực tham chiếu |
-| Nhóm tuổi 35–44 | 0,71 | 0,55–0,93 | Thấp hơn nhóm tuổi tham chiếu |
+#### 5.8.2 Yếu tố liên quan đến không mua trong phiên (`abandoned`)
 
-Các p-value trong bảng odds ratio không được hiệu chỉnh cho toàn bộ hệ số; các kết quả nhân khẩu học nên được xem là tín hiệu khám phá, không phải kết luận xác nhận.
+Trong nhóm 2.789 khách đã thêm giỏ, 1.622 khách (58,2%) có `converted = 0`. Theo [từ điển dữ liệu](data/NovaRetail_Data_Dictionary_v1.0.xlsx), `converted` ghi nhận phiên có kết thúc bằng giao dịch mua hay không. So với đối chứng, nhóm giảm giá 10% và email cá nhân hóa có odds không mua thấp hơn lần lượt **40,3%** và **37,2%**. Mỗi lượt xem trang sản phẩm tăng thêm đi cùng odds không mua thấp hơn **17,3%**. Mỗi phút phiên tăng thêm đi cùng odds không mua thấp hơn **5,9%**. Cả bốn hệ số đạt ngưỡng Holm 5%. Các liên hệ với nhấp chiến dịch, khu vực Scotland và nhóm tuổi 35–44 có p-value thô dưới 0,05 nhưng chưa đạt ngưỡng sau hiệu chỉnh Holm.
+
+| Yếu tố hoặc mức so sánh | OR không mua | KTC 95% | p Holm | Đạt ngưỡng 5% |
+|---|---:|---:|---:|---|
+| Giảm giá 10% so với đối chứng | 0,5970 | 0,4506–0,7908 | 0,0110 | Có |
+| Email thường so với đối chứng | 1,0135 | 0,7632–1,3459 | 1,0000 | Chưa đạt |
+| Quảng cáo MXH so với đối chứng | 0,7897 | 0,6005–1,0385 | 1,0000 | Chưa đạt |
+| Email cá nhân hóa so với đối chứng | 0,6275 | 0,4761–0,8272 | 0,0303 | Có |
+| Khu vực Midlands so với London | 0,9195 | 0,7145–1,1833 | 1,0000 | Chưa đạt |
+| Khu vực North so với London | 0,9219 | 0,7226–1,1760 | 1,0000 | Chưa đạt |
+| Khu vực Scotland so với London | 0,7271 | 0,5395–0,9799 | 1,0000 | Chưa đạt |
+| Khu vực South so với London | 0,8836 | 0,6968–1,1204 | 1,0000 | Chưa đạt |
+| Khu vực Wales so với London | 1,2743 | 0,8785–1,8482 | 1,0000 | Chưa đạt |
+| Tuổi 25–34 so với 18–24 | 0,8406 | 0,6483–1,0899 | 1,0000 | Chưa đạt |
+| Tuổi 35–44 so với 18–24 | 0,7119 | 0,5458–0,9286 | 0,3780 | Chưa đạt |
+| Tuổi 45–54 so với 18–24 | 0,8504 | 0,6444–1,1222 | 1,0000 | Chưa đạt |
+| Tuổi 55+ so với 18–24 | 0,9628 | 0,7119–1,3020 | 1,0000 | Chưa đạt |
+| Thiết bị Mobile so với Desktop | 0,8782 | 0,7336–1,0513 | 1,0000 | Chưa đạt |
+| Thiết bị Tablet so với Desktop | 0,7520 | 0,5511–1,0260 | 1,0000 | Chưa đạt |
+| Nguồn truy cập Organic Search so với Direct | 0,9395 | 0,7456–1,1839 | 1,0000 | Chưa đạt |
+| Nguồn truy cập Paid Search so với Direct | 0,8929 | 0,6946–1,1478 | 1,0000 | Chưa đạt |
+| Nguồn truy cập Referral so với Direct | 0,9010 | 0,6605–1,2291 | 1,0000 | Chưa đạt |
+| Nguồn truy cập Social so với Direct | 0,9296 | 0,7130–1,2120 | 1,0000 | Chưa đạt |
+| Hạng thành viên Gold so với Bronze | 0,9078 | 0,6855–1,2021 | 1,0000 | Chưa đạt |
+| Hạng thành viên không có hạng so với Bronze | 1,0403 | 0,8454–1,2802 | 1,0000 | Chưa đạt |
+| Hạng thành viên Silver so với Bronze | 0,8447 | 0,6696–1,0655 | 1,0000 | Chưa đạt |
+| Danh mục ưa thích Electronics so với Beauty | 1,1403 | 0,8800–1,4778 | 1,0000 | Chưa đạt |
+| Danh mục ưa thích Fashion so với Beauty | 1,1558 | 0,9072–1,4725 | 1,0000 | Chưa đạt |
+| Danh mục ưa thích Home so với Beauty | 0,9346 | 0,7215–1,2107 | 1,0000 | Chưa đạt |
+| Danh mục ưa thích Sports so với Beauty | 0,9664 | 0,7260–1,2864 | 1,0000 | Chưa đạt |
+| Thêm 1 tháng thâm niên khách hàng | 0,9983 | 0,9917–1,0050 | 1,0000 | Chưa đạt |
+| Thêm 1 lần mua trước đây | 1,0035 | 0,9316–1,0810 | 1,0000 | Chưa đạt |
+| Thêm 1 ngày từ lần mua gần nhất | 1,0006 | 0,9987–1,0025 | 1,0000 | Chưa đạt |
+| Khách mới so với khách cũ | 0,9265 | 0,6400–1,3412 | 1,0000 | Chưa đạt |
+| Thêm £1 chi tiêu lịch sử | 0,9996 | 0,9985–1,0008 | 1,0000 | Chưa đạt |
+| Có nhấp so với không nhấp chiến dịch | 0,7982 | 0,6492–0,9816 | 0,9792 | Chưa đạt |
+| Thêm 1 lượt xem trang | 0,9981 | 0,9292–1,0721 | 1,0000 | Chưa đạt |
+| Thêm 1 lượt xem trang sản phẩm | 0,8272 | 0,7498–0,9126 | 0,0054 | Có |
+| Thêm 1 phút trong phiên | 0,9413 | 0,9105–0,9731 | 0,0117 | Có |
+
+Nhãn được tính ở cấp phiên. Ví dụ, có 158 phiên thêm hai sản phẩm và ghi nhận mua một sản phẩm. Những phiên này có `converted = 1` và `abandoned = 0`. Có thể thống kê riêng các phiên mua ít hơn số lượng đã thêm. Cần mã sản phẩm ở giỏ và đơn hàng để biết món nào bị bỏ lại. Dữ liệu cũng thiếu timestamp theo giỏ để đo khoảng chờ hoặc theo dõi khách quay lại mua sau khi phiên kết thúc.
+
+AUC kiểm định chéo là 0,658 (độ lệch chuẩn 0,020), AUC trên giai đoạn T10–T12 là 0,643 và McFadden pseudo-R² là 0,077. AUC đo khả năng phân loại khi có số liệu tổng hợp cả phiên. Khả năng dự báo ngay lúc thêm giỏ chưa được đánh giá.
+
+#### 5.8.3 So sánh hai mô hình
+
+Bảng đối chiếu gồm các hệ số đạt ngưỡng Holm 5% ở ít nhất một mô hình và các hệ số có OR > 1 ở cả hai mô hình. Có thể tải 35 cặp hệ số từ [kết quả đối chiếu hai mô hình](outputs/08_cart_stage_comparison.csv).
+
+| Yếu tố | OR thêm giỏ | p Holm | OR không mua khi có giỏ | p Holm | Kết quả đối chiếu |
+|---|---:|---:|---:|---:|---|
+| Giảm giá 10% so với đối chứng | 1,0543 | 1,0000 | 0,5970 | 0,0110 | Có tín hiệu giảm không mua |
+| Email thường so với đối chứng | 1,0526 | 1,0000 | 1,0135 | 1,0000 | Cùng hướng tăng, chưa đạt ngưỡng |
+| Email cá nhân hóa so với đối chứng | 1,0804 | 1,0000 | 0,6275 | 0,0303 | Có tín hiệu giảm không mua |
+| Khu vực Wales so với London | 1,0541 | 1,0000 | 1,2743 | 1,0000 | Cùng hướng tăng, chưa đạt ngưỡng |
+| Hạng thành viên Gold so với Bronze | 1,4252 | 0,0016 | 0,9078 | 1,0000 | Có tín hiệu tăng thêm giỏ |
+| Hạng thành viên Silver so với Bronze | 1,2807 | 0,0116 | 0,8447 | 1,0000 | Có tín hiệu tăng thêm giỏ |
+| Thêm 1 lần mua trước đây | 1,0412 | 1,0000 | 1,0035 | 1,0000 | Cùng hướng tăng, chưa đạt ngưỡng |
+| Thêm 1 ngày từ lần mua gần nhất | 1,0006 | 1,0000 | 1,0006 | 1,0000 | Cùng hướng tăng, chưa đạt ngưỡng |
+| Thêm 1 lượt xem trang sản phẩm | 1,1488 | 0,0002 | 0,8272 | 0,0054 | Tăng thêm giỏ, giảm không mua |
+| Thêm 1 phút trong phiên | 1,0762 | < 0,0001 | 0,9413 | 0,0117 | Tăng thêm giỏ, giảm không mua |
+
+Hạng thành viên Gold và Silver có bằng chứng về odds thêm giỏ cao hơn. Giảm giá 10% và email cá nhân hóa có bằng chứng về odds không mua thấp hơn trong nhóm có giỏ. Lượt xem trang sản phẩm và thời lượng phiên là hai biến đạt ngưỡng ở cả hai mô hình, với hướng tăng odds thêm giỏ và giảm odds không mua. Mô hình ở mục 5.4 ước lượng tác động chiến dịch trên toàn mẫu với các biến hồ sơ trước chiến dịch. Kết quả ở đây được điều chỉnh thêm theo hành vi cả phiên, còn mô hình không mua chỉ xét những khách đã có giỏ.
+
+**Chưa có đủ bằng chứng về yếu tố nào đi cùng odds cao hơn ở cả hai giai đoạn.** Bốn hệ số có OR ước lượng trên 1 ở cả hai mô hình là email thường, khu vực Wales, số lần mua trước đây và số ngày kể từ lần mua gần nhất. Cả bốn chưa đạt ngưỡng Holm 5% ở cả hai mô hình. Do hai mô hình có mẫu và kết quả khác nhau, phần đối chiếu tập trung vào hướng liên hệ và độ bất định của từng ước lượng. Để giải thích lý do khách dừng mua, cần dữ liệu sau khi thêm giỏ như bước checkout cuối cùng, mã lỗi thanh toán hoặc phản hồi của khách.
+
+#### 5.8.4 Kiểm tra thời điểm có dữ liệu đầu vào
+
+Trong từng giai đoạn, hai mô hình dự báo được huấn luyện trên tháng 1–9 và đánh giá trên cùng tập tháng 10–12. Bộ biến gọn dùng hồ sơ và nhóm chiến dịch đã gán. Bộ biến cả phiên bổ sung lượt nhấp chiến dịch, lượt xem trang, lượt xem trang sản phẩm và thời lượng phiên.
+
+| Kết quả dự báo | Cỡ mẫu kiểm tra | AUC hồ sơ và nhóm chiến dịch | AUC có số liệu cả phiên |
+|---|---:|---:|---:|
+| Thêm giỏ | 2.507 | 0,576 | 0,654 |
+| Không mua trong nhóm đã có giỏ | 723 | 0,556 | 0,643 |
+
+Khi chỉ dùng hồ sơ và nhóm chiến dịch, khả năng phân biệt còn thấp. Chênh lệch AUC cho thấy số liệu cả phiên cung cấp thêm thông tin về kết quả cuối phiên. Hiệu năng dự báo đúng lúc thêm giỏ cần được kiểm tra lại với log có timestamp để chỉ dùng các sự kiện đã xảy ra tới lúc đó. Xem [bảng kiểm tra theo thời điểm](outputs/08_prediction_time.csv).
 
 ### 5.9 Đánh giá phương án chọn chiến dịch
 
-Trong mỗi lần chia, khoảng một nửa mẫu được dùng để chọn chiến dịch có lợi nhuận trung bình cao nhất cho từng nhóm và chọn chiến dịch tốt nhất chung cho tất cả. Cả hai phương án được đánh giá bằng IPW trên phần mẫu giữ lại. Qua 200 lần chia, email cá nhân hóa luôn là phương án tốt nhất chung trên phần mẫu dùng để chọn, với lợi nhuận ước tính ngoài mẫu trung bình khoảng **£5,12/khách**.
+Trong mỗi lần chia, khoảng một nửa mẫu được dùng để chọn chiến dịch tốt nhất chung và học quy tắc theo nhóm. Mỗi chiến dịch chỉ đủ điều kiện được chọn trong một nhóm khi có ít nhất **20 khách huấn luyện** ở tổ hợp nhóm × chiến dịch. Nhóm thiếu dữ liệu dùng chiến dịch tốt nhất chung. Điểm RFM của tập giữ lại được tính theo phân phối hồ sơ của tập huấn luyện. Các đặc điểm dùng để nhắm đối tượng cần có sẵn khi phân chiến dịch.
 
-| Tiêu chí nhắm | Lợi nhuận quy tắc | Chênh lệch so với email cá nhân hóa cho tất cả | Tỷ lệ lần quy tắc thắng |
-|---|---:|---:|---:|
-| Khách mới/cũ | £5,10 | −£0,03 | 0% |
-| Thiết bị | £4,95 | −£0,17 | 7% |
-| Hạng thành viên | £4,91 | −£0,21 | 5% |
-| RFM | £4,78 | −£0,34 | 27% |
+Hai quy tắc được so sánh bằng IPW trên cùng tập giữ lại ở mỗi lần chia, với xác suất gán chiến dịch ước tính từ tỷ trọng các nhóm ngẫu nhiên trong dữ liệu. Qua 200 lần chia, email cá nhân hóa luôn được chọn làm phương án chung. Giá trị ngoài mẫu trung bình của phương án này là **£5,12/khách**.
 
-Cả bốn quy tắc phân nhóm đều có lợi nhuận ngoài mẫu trung bình thấp hơn phương án chung. Kết quả này nhất quán với việc kiểm định ở mục 5.7 chưa phát hiện tương tác có ý nghĩa.
+| Tiêu chí nhắm | Lợi nhuận quy tắc | Chênh lệch trung bình | Khoảng phân vị 2,5–97,5% của chênh lệch | Tỷ lệ lần quy tắc thắng |
+|---|---:|---:|---:|---:|
+| Khách mới/cũ | £5,10 | −£0,03 | −£0,56 đến £0,00 | 0% |
+| Thiết bị | £4,95 | −£0,17 | −£1,50 đến £0,03 | 7% |
+| Hạng thành viên | £4,91 | −£0,21 | −£1,29 đến £0,04 | 5% |
+| RFM | £4,74 | −£0,39 | −£1,33 đến £0,15 | 16,5% |
+
+Cả bốn quy tắc phân nhóm đều có lợi nhuận ngoài mẫu trung bình thấp hơn phương án chung. Khoảng phân vị cho thấy mức dao động khi đổi cách chia. Các lần chia dùng lại cùng bộ dữ liệu, vì vậy các phân vị này không có ý nghĩa như khoảng tin cậy 95% cho hiệu quả ngoài bộ dữ liệu. Ngưỡng 20 khách là quy tắc thực hành được đặt cho lần phân tích này. Xem [kết quả IPW](outputs/09_targeting.csv).
 
 ---
 
@@ -276,9 +383,9 @@ Cả bốn quy tắc phân nhóm đều có lợi nhuận ngoài mẫu trung bì
 1. Bỏ giỏ là vấn đề đáng kể: 58,2% khách có giỏ không mua; ở nhóm đối chứng là 69,9%.
 2. Cả bốn chiến dịch làm tăng thêm giỏ và mua hàng so với đối chứng.
 3. Email cá nhân hóa là phương án duy nhất có bằng chứng thống kê rõ ràng về cả lợi nhuận ròng lẫn doanh thu 90 ngày sau hiệu chỉnh nhiều phép thử.
-4. Phần lớn cải thiện chuyển đổi đến từ giai đoạn giỏ → mua, cho thấy thông điệp/ưu đãi hỗ trợ hoàn tất giao dịch quan trọng hơn chỉ tạo thêm giỏ.
+4. Trong phân rã mô tả, phần lớn chênh lệch tỷ lệ mua gắn với tỷ lệ hoàn tất mua trong nhóm có giỏ. Cần log sau thêm giỏ để tìm vị trí và lý do khách dừng mua.
 5. Chưa có bằng chứng đáng tin cậy về khác biệt hiệu quả theo thiết bị, hạng thành viên, khách mới/cũ hoặc RFM.
-6. Mô hình bỏ giỏ có khả năng phân loại trung bình và phù hợp hơn cho xếp hạng/ưu tiên thử nghiệm hơn là quyết định tự động.
+6. Mô hình không mua trong nhóm đã thêm giỏ có AUC 0,556 với hồ sơ và nhóm chiến dịch, và 0,643 khi bổ sung số liệu cả phiên. Hai mô hình logistic giai đoạn chưa xác nhận yếu tố nào có OR trên 1 ở cả hai bước sau hiệu chỉnh Holm.
 
 ### 6.2 Khuyến nghị hành động
 
@@ -286,7 +393,7 @@ Cả bốn quy tắc phân nhóm đều có lợi nhuận ngoài mẫu trung bì
 - Tập trung tối ưu bước hoàn tất mua: nội dung nhắc giỏ, thông điệp cá nhân hóa và giảm ma sát sau khi khách đã thêm giỏ.
 - Không triển khai nhắm chiến dịch theo RFM hoặc nhóm nhân khẩu học chỉ dựa trên chênh lệch mô tả.
 - Nếu áp dụng ngoài thực tế, chạy A/B test mới với dữ liệu thật, đo đồng thời chuyển đổi, lợi nhuận ròng và doanh thu dài hạn.
-- Dùng mô hình nguy cơ bỏ giỏ để lập danh sách ưu tiên can thiệp, sau đó kiểm chứng uplift thực tế trước khi vận hành ở quy mô lớn.
+- Nếu cần can thiệp sau khi khách thêm giỏ, thu thập timestamp và mã giỏ để nối các sự kiện thêm giỏ, checkout và mua. Chọn trước một cửa sổ theo dõi, ví dụ 24 giờ, rồi đánh giá mô hình bằng các biến có sẵn tại thời điểm can thiệp.
 
 ---
 
@@ -294,12 +401,21 @@ Cả bốn quy tắc phân nhóm đều có lợi nhuận ngoài mẫu trung bì
 
 - Dữ liệu hoàn toàn tổng hợp; các quan hệ được thiết kế phục vụ giảng dạy và không đại diện thị trường thật.
 - Mỗi khách chỉ có một cơ hội chiến dịch, không phản ánh hành trình dài hạn hoặc tiếp xúc đa kênh.
-- Phân tích nhóm đối chứng chỉ có 459 khách có giỏ; một số ô chi-square, đặc biệt theo tháng, có thể có tần suất kỳ vọng nhỏ.
+- Phân tích nhóm đối chứng có 459 khách có giỏ. Các bảng Chi-square đã qua kiểm tra tần số kỳ vọng, song các ước lượng logistic theo từng mức vẫn có thể có khoảng tin cậy rộng.
 - Ngưỡng đặt tên phân khúc RFM là quy ước của dự án, không phải chuẩn duy nhất.
-- Chưa xác minh từ tài liệu dữ liệu liệu `session_duration_min` và `pages_viewed` có bao gồm thời gian thanh toán hay không; nếu có, mô hình dự báo có nguy cơ rò rỉ nhẹ thông tin kết quả.
+- `session_duration_min`, `pages_viewed` và `product_views` tổng hợp cả phiên. Nếu dùng mô hình để chấm điểm ngay lúc thêm giỏ, các biến này có thể chứa thông tin chưa có ở thời điểm chấm điểm.
 - Bảng odds ratio có nhiều hệ số và p-value chưa hiệu chỉnh; các tín hiệu nhân khẩu học chỉ mang tính khám phá.
 - IPW có độ biến động và chính sách được giới hạn ở các quy tắc nhóm đơn giản; kết quả không loại trừ mọi phương pháp cá nhân hóa khác.
 - Kết quả kinh tế dựa trên giả định chi phí và lợi nhuận của dữ liệu mô phỏng, không phải dự báo tài chính.
+
+### Dữ liệu cần thu thập để phân tích sau khi thêm giỏ
+
+| Câu hỏi | Sự kiện hoặc trường dữ liệu cần có | Quy tắc đo |
+|---|---|---|
+| Sau bao lâu giỏ chưa mua? | `cart_id`, thời điểm thêm giỏ, thời điểm mua và thời điểm kết thúc quan sát | Ví dụ, đánh dấu giỏ chưa mua sau 24 giờ kể từ lần thêm đầu tiên. Giỏ chưa đủ 24 giờ theo dõi chưa được gán nhãn. |
+| Khách dừng ở đâu? | Chuỗi sự kiện bắt đầu checkout, chọn giao hàng, thanh toán và hoàn tất đơn | Đo tỷ lệ rời ở từng bước checkout trên số giỏ đã đi đến bước đó. |
+| Món nào bị bỏ lại? | `cart_id`, mã sản phẩm, số lượng thêm hoặc xóa, mã đơn và số lượng mua | Ghép giỏ với đơn để đối chiếu lượng mua theo từng mã sản phẩm. |
+| Vì sao khách dừng mua? | Phí giao hàng được hiển thị, trạng thái tồn kho, mã lỗi và phản hồi của khách | Dùng log và phản hồi để xác định giả thuyết. Dùng thử nghiệm có đối chứng để đo tác động của thay đổi cụ thể. |
 
 ---
 
@@ -355,8 +471,10 @@ Các đầu ra hiện có khớp với số liệu trong báo cáo. Trong phiên
 | File | Nội dung |
 |---|---|
 | `02_funnel.csv` | Phễu và tỷ lệ bỏ giỏ theo chiến dịch |
+| `02_cart_quantities.csv` | Đối chiếu số lượng thêm giỏ và mua theo chiến dịch |
 | `03_baseline_rates.csv` | Tỷ lệ bỏ giỏ nền theo từng mức của biến nhóm |
-| `03_chi_square.csv` | Chi-square, Cramér's V và p-value Holm |
+| `03_chi_square.csv` | Chi-square, Cramér's V, p-value Holm và kiểm tra tần số kỳ vọng |
+| `03_adjusted_baseline.csv` | Logistic đa biến trên khách có giỏ thuộc nhóm đối chứng |
 | `04_balance.csv` | SMD lớn nhất và kết luận cân bằng |
 | `04_smd_full.csv` | SMD đầy đủ của từng biến nền |
 | `05_effects.csv` | Tác động điều chỉnh của chiến dịch |
@@ -365,9 +483,12 @@ Các đầu ra hiện có khớp với số liệu trong báo cáo. Trong phiên
 | `07_interactions.csv` | Kiểm định tương tác theo nhóm con |
 | `07_effect_by_*.csv` | Chênh lệch lợi nhuận mô tả theo bốn biến nhóm |
 | `07_rfm_segments.csv` | Quy mô, bỏ giỏ nền và chênh lệch lợi nhuận mô tả theo RFM |
-| `08_logit_odds.csv` | Odds ratio của mô hình bỏ giỏ |
+| `08_add_cart_odds.csv` | Odds ratio của mô hình thêm giỏ trên toàn mẫu |
+| `08_logit_odds.csv` | Odds ratio của mô hình không mua trong nhóm đã thêm giỏ |
+| `08_cart_stage_comparison.csv` | OR, khoảng tin cậy 95%, p-value Holm và cờ tăng ở cả hai giai đoạn |
 | `08_model_performance.csv` | AUC, pseudo-R² và quy mô mẫu mô hình |
-| `09_targeting.csv` | Đánh giá phương án chọn chiến dịch ngoài mẫu |
+| `08_prediction_time.csv` | AUC theo bộ biến hồ sơ và bộ biến cả phiên trên cùng tập kiểm tra |
+| `09_targeting.csv` | Đánh giá IPW ngoài mẫu, phân vị chênh lệch lợi nhuận và tỷ lệ dùng phương án chung khi thiếu dữ liệu |
 | `charts/*.{png,svg}` | Bốn biểu đồ về phễu, tác động tài chính, phân rã chuyển đổi và hiệu quả kinh tế |
 | `summary.txt` | Toàn bộ bảng kết quả ở dạng văn bản |
 
