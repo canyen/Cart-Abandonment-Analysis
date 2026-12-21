@@ -368,18 +368,17 @@ Trong mô hình tương tác với RFM, trạng thái khách chưa từng mua đ
 
 #### Kết quả mô tả theo phân khúc RFM
 
-Các phân khúc được tạo khi chuẩn bị dữ liệu (mục 3.5). Bảng dưới đây kết hợp quy mô từng phân khúc, tỷ lệ bỏ giỏ nền trong nhóm đối chứng và chiến dịch có lợi nhuận trung bình cao nhất trong số bốn chiến dịch.
+Các phân khúc được tạo khi chuẩn bị dữ liệu (mục 3.5). Bảng dưới đây kết hợp quy mô từng phân khúc, chiến dịch có lợi nhuận trung bình và doanh thu 90 ngày cao nhất trong số bốn chiến dịch.
 
-| Phân khúc | Số khách | Tỷ lệ bỏ giỏ đối chứng | Chiến dịch có lợi nhuận mô tả cao nhất |
-|---|---:|---:|---|
-| Potential loyalist | 2.430 | 64,2% | Email cá nhân hóa |
-| At risk | 1.897 | 65,7% | Email cá nhân hóa |
-| Hibernating | 1.729 | 76,0% | Email cá nhân hóa |
-| Need attention | 1.251 | 79,6% | Email cá nhân hóa |
-| Champions | 1.002 | 59,6% | Email cá nhân hóa |
-| Never purchased | 886 | 71,0% | Email cá nhân hóa |
-| Loyal | 805 | 82,9% | Email thường |
-
+| Phân khúc | Số khách | Dẫn đầu về lợi nhuận ròng | Chênh lệch (£/khách) | Dẫn đầu về doanh thu 90 ngày | Chênh lệch (£/khách) |
+|---|---:|---|---:|---|---:|
+| Potential loyalist | 2.430 | Email cá nhân hóa | +1,61 | Email cá nhân hóa | +4,19 |
+| At risk | 1.897 | Email cá nhân hóa | +2,36 | Quảng cáo MXH trả phí | +4,31 |
+| Hibernating | 1.729 | Email cá nhân hóa | +3,70 | Email cá nhân hóa | +8,07 |
+| Need attention | 1.251 | Email cá nhân hóa | +2,03 | Email cá nhân hóa | −3,60 |
+| Champions | 1.002 | Email cá nhân hóa | +4,11 | Email cá nhân hóa | +11,69 |
+| Never purchased | 886 | Email cá nhân hóa | +3,12 | Email thường | +7,52 |
+| Loyal | 805 | Email thường | +3,80 | Giảm giá 10% | +6,64 |
 Email thường có lợi nhuận trung bình cao nhất trong nhóm Loyal. Kiểm định tương tác chiến dịch × RFM chưa cho thấy bằng chứng về khác biệt tác động, nên kết quả mô tả này chưa đủ cơ sở để chọn email thường riêng cho nhóm Loyal.
 
 ### 5.9 Đánh giá phương án chọn chiến dịch
