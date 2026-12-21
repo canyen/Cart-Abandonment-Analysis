@@ -248,6 +248,17 @@ discount_10         1978             0.0800  3.1778          3.2578      13.8219
 generic_email       1947             0.0400  3.0531          3.0931      14.0082               0.6180           0.5780 15.4501            1.5034                   37.5851
 control             1947             0.0000  2.4751          2.4751      12.5048               0.0000           0.0000     NaN            0.0000                       NaN
 
+=== B7. Chênh lệch doanh thu 90 ngày so với đối chứng theo RFM (£/khách) ===
+arm                 generic_email  personalised_email  paid_social  discount_10     n
+rfm_segment
+At risk                    3.7398              3.7645       4.3073       1.6032  1897
+Champions                  5.0271             11.6946       1.9415       5.3467  1002
+Hibernating                0.9759              8.0715       2.5064       2.6307  1729
+Loyal                      4.8449              4.4109       4.2073       6.6380   805
+Need attention            -6.0799             -3.5977      -3.8692      -4.1208  1251
+Never purchased            7.5220              4.5800       5.0232       3.4923   886
+Potential loyalist        -0.9638              4.1885       1.6822      -0.9630  2430
+
 === B8. Kiểm định tương tác chiến dịch x nhóm con ===
             outcome     moderator  df  wald_chi2      p  p_holm  significant
 0  gross_profit_gbp  loyalty_tier  12     8.5551 0.7404  1.0000        False

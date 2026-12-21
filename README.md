@@ -42,7 +42,7 @@ Nghiên cứu đo tỷ lệ khách thêm giỏ và tỷ lệ không mua khi đã
 
 Các giả thuyết được đối chiếu với kết quả tại mục 6.1:
 
- H1 - Trong nhóm khách hàng đối chứng đã thêm sản phẩm vào giỏ, tỷ lệ bỏ giỏ trong phiên có sự khác biệt theo ít nhất một trong các đặc điểm khách hàng và bối cảnh truy cập được nghiên cứu.
+H1 - Trong nhóm khách hàng đối chứng đã thêm sản phẩm vào giỏ, tỷ lệ bỏ giỏ trong phiên có sự khác biệt theo ít nhất một trong các đặc điểm khách hàng và bối cảnh truy cập được nghiên cứu.
 
 H2 - Mức độ tương tác của khách hàng trong phiên truy cập có mối liên hệ với khả năng thêm sản phẩm vào giỏ và khả năng bỏ giỏ trong phiên.
 
@@ -349,6 +349,24 @@ Email cá nhân hóa dẫn đầu về lợi nhuận ròng tăng thêm, ROMI và
 
 **Liên hệ với giả thuyết:** Lợi nhuận tăng thêm quan sát cùng hướng với H3. Bằng chứng kiểm định nằm ở mục 5.5. ROMI bổ sung góc nhìn về chi phí cho quyết định triển khai.
 
+#### Hiệu quả kinh tế theo phân khúc RFM
+
+Trong từng phân khúc, chênh lệch được tính bằng trung bình của chiến dịch trừ trung bình của nhóm đối chứng cùng phân khúc. Bảng trình bày chiến dịch có chênh lệch quan sát cao nhất trong bốn chiến dịch cho từng chỉ tiêu. Số khách là tổng số khách trong phân khúc.
+
+| Phân khúc | Số khách | Dẫn đầu về lợi nhuận ròng | Chênh lệch (£/khách) | Dẫn đầu về doanh thu 90 ngày | Chênh lệch (£/khách) |
+|---|---:|---|---:|---|---:|
+| Potential loyalist | 2.430 | Email cá nhân hóa | +1,61 | Email cá nhân hóa | +4,19 |
+| At risk | 1.897 | Email cá nhân hóa | +2,36 | Quảng cáo MXH trả phí | +4,31 |
+| Hibernating | 1.729 | Email cá nhân hóa | +3,70 | Email cá nhân hóa | +8,07 |
+| Need attention | 1.251 | Email cá nhân hóa | +2,03 | Email cá nhân hóa | −3,60 |
+| Champions | 1.002 | Email cá nhân hóa | +4,11 | Email cá nhân hóa | +11,69 |
+| Never purchased | 886 | Email cá nhân hóa | +3,12 | Email thường | +7,52 |
+| Loyal | 805 | Email thường | +3,80 | Giảm giá 10% | +6,64 |
+
+Email cá nhân hóa đứng đầu về lợi nhuận ròng ở 6/7 phân khúc và về doanh thu 90 ngày ở 4/7 phân khúc. Riêng nhóm Loyal, email thường dẫn đầu về lợi nhuận ròng, còn giảm giá 10% dẫn đầu về doanh thu 90 ngày. Ở nhóm Need attention, doanh thu 90 ngày của cả bốn chiến dịch đều thấp hơn đối chứng. Email cá nhân hóa có mức chênh lệch âm nhỏ nhất, −£3,60/khách.
+
+Bảng trình bày kết quả mô tả. Kiểm định Wald ở mục 5.8 xét lợi nhuận ròng và chuyển đổi. Xem [chênh lệch lợi nhuận ròng](outputs/07_effect_by_rfm_segment.csv), [chênh lệch doanh thu 90 ngày](outputs/06_rfm_revenue_90d.csv) và [tỷ lệ bỏ giỏ nền](outputs/07_rfm_segments.csv) theo phân khúc.
+
 ### 5.8 Tác động theo nhóm khách
 
 Tám kiểm định tương tác được thực hiện cho hai kết quả (lợi nhuận và chuyển đổi) với bốn biến phân nhóm. Không kiểm định nào có ý nghĩa sau Holm.
@@ -366,20 +384,7 @@ Trong mô hình tương tác với RFM, trạng thái khách chưa từng mua đ
 
 **Kết luận giả thuyết:** **H4 chưa được ủng hộ.** Chưa bác bỏ H₀ rằng các hệ số tương tác giữa chiến dịch và biến phân nhóm đều bằng 0 đối với lợi nhuận, xét riêng từng biến trong bốn biến đã kiểm định.
 
-#### Kết quả mô tả theo phân khúc RFM
-
-Các phân khúc được tạo khi chuẩn bị dữ liệu (mục 3.5). Bảng dưới đây kết hợp quy mô từng phân khúc, chiến dịch có lợi nhuận trung bình và doanh thu 90 ngày cao nhất trong số bốn chiến dịch.
-
-| Phân khúc | Số khách | Dẫn đầu về lợi nhuận ròng | Chênh lệch (£/khách) | Dẫn đầu về doanh thu 90 ngày | Chênh lệch (£/khách) |
-|---|---:|---|---:|---|---:|
-| Potential loyalist | 2.430 | Email cá nhân hóa | +1,61 | Email cá nhân hóa | +4,19 |
-| At risk | 1.897 | Email cá nhân hóa | +2,36 | Quảng cáo MXH trả phí | +4,31 |
-| Hibernating | 1.729 | Email cá nhân hóa | +3,70 | Email cá nhân hóa | +8,07 |
-| Need attention | 1.251 | Email cá nhân hóa | +2,03 | Email cá nhân hóa | −3,60 |
-| Champions | 1.002 | Email cá nhân hóa | +4,11 | Email cá nhân hóa | +11,69 |
-| Never purchased | 886 | Email cá nhân hóa | +3,12 | Email thường | +7,52 |
-| Loyal | 805 | Email thường | +3,80 | Giảm giá 10% | +6,64 |
-Email thường có lợi nhuận trung bình cao nhất trong nhóm Loyal. Kiểm định tương tác chiến dịch × RFM chưa cho thấy bằng chứng về khác biệt tác động, nên kết quả mô tả này chưa đủ cơ sở để chọn email thường riêng cho nhóm Loyal.
+Email thường đứng đầu về lợi nhuận ròng quan sát trong nhóm Loyal (mục 5.7). Kiểm định tương tác chiến dịch × RFM chưa cung cấp đủ bằng chứng để chọn email thường riêng cho nhóm này.
 
 ### 5.9 Đánh giá phương án chọn chiến dịch
 
@@ -466,7 +471,7 @@ cart_abandonment/
 │   ├── NovaRetail_Data_Dictionary_v1.0.xlsx
 │   └── README.md
 └── outputs/
-    ├── 22 bảng CSV
+    ├── 23 bảng CSV
     ├── charts/ (4 biểu đồ PNG và bản SVG)
     └── summary.txt
 ```
@@ -512,6 +517,7 @@ Các thư viện được sử dụng: NumPy, pandas, SciPy, statsmodels, scikit
 | `05_effects.csv` | Tác động điều chỉnh của chiến dịch |
 | `05_decomposition.csv` | Phân rã mức tăng tỷ lệ mua |
 | `06_economics.csv` | Chỉ tiêu chi phí, lợi nhuận, ROMI và doanh thu |
+| `06_rfm_revenue_90d.csv` | Chênh lệch doanh thu 90 ngày mỗi khách so với đối chứng theo phân khúc RFM |
 | `07_interactions.csv` | Kiểm định tương tác theo nhóm con |
 | `07_effect_by_*.csv` | Chênh lệch lợi nhuận mô tả theo bốn biến nhóm |
 | `07_rfm_segments.csv` | Quy mô, bỏ giỏ nền và chênh lệch lợi nhuận mô tả theo RFM |

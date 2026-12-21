@@ -464,6 +464,8 @@ def main():
     show("B6. Tác động chiến dịch (OLS, HC3, kiểm soát hồ sơ, Holm theo từng chỉ tiêu)", effects, "05_effects")
     show("B6. Phân rã mô tả mức tăng tỷ lệ mua", decomposition, "05_decomposition")
     show("B7. Hiệu quả kinh tế (£/khách; ROMI = LN tăng thêm trước CP marketing / CP)", economic, "06_economics")
+    show("B7. Chênh lệch doanh thu 90 ngày so với đối chứng theo RFM (£/khách)",
+         effect_by_level(df, "rfm_segment", "future_90d_revenue_gbp"), "06_rfm_revenue_90d")
     save_charts(funnel_table, effects, decomposition, economic, OUT / "charts")
     inter = interactions(df)
     show("B8. Kiểm định tương tác chiến dịch x nhóm con", inter, "07_interactions")
