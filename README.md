@@ -19,7 +19,7 @@ Tất cả chiến dịch đều làm tăng có ý nghĩa thống kê tỷ lệ 
 - Tăng tỷ lệ mua: **7,2 điểm phần trăm**.
 - Tăng lợi nhuận ròng: **£2,59/khách**; KTC 95%: **£1,76–£3,42**.
 - Tăng doanh thu 90 ngày: **£4,60/khách**; KTC 95%: **£2,08–£7,12**.
-- Chi phí bình quân: **£0,07/khách**; ROMI mô tả: **38,0 lần** theo định nghĩa của dự án.
+- Chi phí bình quân **£0,07/khách** và ROMI sau chi phí marketing **37,0 lần**.
 
 Trong mô hình hành vi, các lượt xem trang sản phẩm và thời lượng phiên đi cùng odds thêm giỏ cao hơn và odds không mua thấp hơn trong nhóm đã có giỏ. Trên tập kiểm tra tháng 10–12, AUC đạt **0,654** cho thêm giỏ và **0,643** cho bỏ giỏ với bộ biến cả phiên.
 
@@ -85,7 +85,7 @@ Bộ dữ liệu gồm:
 - **Tỷ lệ bỏ giỏ:** số phiên bỏ giỏ chia cho số phiên có giỏ. Nếu phiên có giao dịch, kể cả thêm hai sản phẩm nhưng mua một, phiên đó được tính là đã mua.
 - **Khách mới:** `days_since_last_purchase = 999`; khi mô hình hóa, giá trị recency của nhóm này được đưa về 0 và được nhận diện bằng biến riêng `new_customer`.
 - **Lợi nhuận trước chi phí marketing:** `gross_profit_gbp + marketing_cost_gbp`.
-- **ROMI của dự án:** lợi nhuận tăng thêm trước chi phí marketing chia cho chi phí marketing; theo cách định nghĩa này, mức hòa vốn là 1.
+- **ROMI** bằng lợi nhuận ròng tăng thêm sau chi phí marketing chia cho chi phí marketing tăng thêm, đều tính so với đối chứng. Hòa vốn tại **ROMI = 0**. Với đối chứng, mẫu số bằng 0 nên để trống ROMI. [Hanssens (2024)](https://www.ama.org/marketing-news/using-return-on-marketing-investment-effectively/).
 
 ### 3.4 Kiểm soát chất lượng dữ liệu
 
@@ -93,7 +93,9 @@ Quy trình giữ `None` trong `loyalty_tier` làm nhãn cho nhóm khách không 
 
 ### 3.5 Tạo phân khúc RFM
 
-Ở bước chuẩn bị dữ liệu, khách đã từng mua được chấm điểm từ 1 đến 5 theo thời gian kể từ lần mua gần nhất (R), số lần mua trước đây (F) và chi tiêu lịch sử (M). Mã dùng xếp hạng phần trăm để những khách có cùng giá trị nhận cùng điểm, kể cả khi đổi thứ tự dòng. Khách có mã `999` được gán nhãn `Never purchased` và nằm ngoài bước chấm điểm. Nhãn `rfm_segment` sau đó được dùng ở các bước 3, 8 và 9.
+Ở bước chuẩn bị dữ liệu, khách đã từng mua được chấm điểm từ 1 đến 5 theo hạng phần trăm của thời gian kể từ lần mua gần nhất (R), số lần mua trước đây (F) và chi tiêu lịch sử (M). Các giá trị bằng nhau nhận cùng điểm. Điểm R được đảo chiều để khách mua gần đây nhận điểm cao hơn. Điểm F và M tăng theo số lần mua và chi tiêu. Khách có mã `999` được gán nhãn `Never purchased` và nằm ngoài bước chấm điểm.
+
+Notebook dùng pandas để chọn nhóm khách và NumPy để tính thứ hạng, chấm điểm và áp dụng các ngưỡng RFM theo thứ tự ưu tiên. Đây là phương pháp phân khúc theo quy tắc chấm điểm. scikit-learn được dùng ở phần đánh giá dự báo logistic. Nhãn `rfm_segment` được dùng ở các bước 3, 7, 8 và 9.
 
 ---
 
@@ -102,12 +104,12 @@ Quy trình giữ `None` trong `loyalty_tier` làm nhãn cho nhóm khách không 
 | Bước | Phương pháp |
 | --- | --- |
 | **1. Chuẩn bị dữ liệu** | Xử lý ngày tháng và mã `999`, giữ nhãn `None`, tạo biến phân tích và phân khúc RFM. |
-| **2. Phân tích phễu** | Thống kê khách không thoát nhanh, thêm giỏ, mua và tỷ lệ bỏ giỏ. Đối chiếu số lượng mua và số lượng thêm ở cấp phiên. |
+| **2. Phân tích phễu** | Thống kê tổng khách, khách thêm giỏ, khách mua và tỷ lệ bỏ giỏ. Đối chiếu số lượng mua và số lượng thêm ở cấp phiên. |
 | **3. Phân tích bỏ giỏ nền** | Trong nhóm đối chứng có giỏ, báo cáo cỡ mẫu, tỷ lệ, Chi-square, tần số kỳ vọng, Cramér’s V và p Holm. Dùng logistic đa biến để kiểm tra các mối liên hệ sau điều chỉnh theo hồ sơ. |
 | **4. Kiểm tra cân bằng** | Tính chênh lệch trung bình chuẩn hóa (SMD) giữa từng nhóm chiến dịch và nhóm đối chứng. Dùng ngưỡng \|SMD\| < 0,1 để nhận diện mức cân bằng tương đối của các đặc điểm quan sát được. |
 | **5. Thêm giỏ và không mua trong phiên** | Ước lượng mô hình logistic thêm giỏ trên toàn mẫu và mô hình không mua trên nhóm có giỏ. Cả hai dùng hồ sơ, nhóm chiến dịch và hành vi cả phiên. Đánh giá AUC trên tập kiểm tra theo thời gian và kiểm định chéo bổ sung cho mô hình bỏ giỏ. |
 | **6. Tác động chiến dịch** | Ước lượng chênh lệch so với đối chứng về tỷ lệ thêm giỏ, tỷ lệ mua, lợi nhuận mỗi khách và doanh thu 90 ngày bằng OLS có biến kiểm soát và sai số chuẩn vững HC3. Hiệu chỉnh Holm theo từng chỉ tiêu. Phân rã **mô tả** chênh lệch tỷ lệ mua. |
-| **7. Hiệu quả kinh tế** | Tính chi phí mỗi khách, lợi nhuận tăng thêm sau chi phí tiếp thị và ROMI dựa trên lợi nhuận tăng thêm trước chi phí tiếp thị. |
+| **7. Hiệu quả kinh tế** | Tính chi phí mỗi khách, lợi nhuận ròng tăng thêm và ROMI sau chi phí marketing so với đối chứng. Cuối bước trình bày lợi nhuận và doanh thu 90 ngày theo phân khúc RFM. |
 | **8. Tác động theo nhóm khách** | Dùng kiểm định Wald cho tương tác giữa chiến dịch và hạng thành viên, thiết bị, trạng thái khách mới/cũ hoặc phân khúc RFM. Đánh giá ý nghĩa bằng giá trị *p* sau hiệu chỉnh Holm. |
 | **9. Đánh giá phương án chọn chiến dịch** | Qua 200 lần chia, học quy tắc và ngưỡng RFM trên tập huấn luyện rồi đánh giá lợi nhuận bằng IPW trên tập giữ lại. Áp dụng ngưỡng cỡ mẫu và báo cáo phân bố chênh lệch qua các lần chia. |
 
@@ -121,20 +123,18 @@ Kết luận giả thuyết được ghi tại mục có phép kiểm định t�
 
 ### 5.1 Phễu chuyển đổi và bỏ giỏ
 
-Bước 2 mô tả đường đi **toàn bộ khách → có giỏ → mua**. Trên toàn mẫu, **27,9%** khách thêm giỏ và **11,7%** khách mua. Trong nhóm đã có giỏ, **41,8%** mua và **58,2%** không mua trong phiên.
+Bước 2 mô tả đường đi **10.000 khách → 2.789 có giỏ (27,89%) → 1.167 mua (11,67%)**. Hai tỷ lệ này tính trên toàn mẫu. Trong nhóm đã có giỏ, **41,84%** hoàn tất mua và **58,16%** bỏ giỏ. Xem [hình phễu](outputs/charts/02_funnel.png) và [kết quả theo chiến dịch](outputs/02_funnel.csv).
 
-| Nhóm | Khách | Không thoát | Có giỏ | Mua | Bỏ giỏ | Tỷ lệ bỏ giỏ |
-|---|---:|---:|---:|---:|---:|---:|
-| Đối chứng | 1.947 | 1.188 | 459 | 138 | 321 | 69,9% |
-| Email thường | 1.947 | 1.271 | 542 | 200 | 342 | 63,1% |
-| Email cá nhân hóa | 2.050 | 1.408 | 605 | 292 | 313 | 51,7% |
-| Quảng cáo MXH trả phí | 2.078 | 1.390 | 606 | 250 | 356 | 58,7% |
-| Giảm giá 10% | 1.978 | 1.357 | 577 | 287 | 290 | 50,3% |
-| **Tổng** | **10.000** | **6.614** | **2.789** | **1.167** | **1.622** | **58,2%** |
+| Nhóm | Khách | Có giỏ | Mua | Bỏ giỏ | Tỷ lệ bỏ giỏ |
+|---|---:|---:|---:|---:|---:|
+| Đối chứng | 1.947 | 459 | 138 | 321 | 69,9% |
+| Email thường | 1.947 | 542 | 200 | 342 | 63,1% |
+| Email cá nhân hóa | 2.050 | 605 | 292 | 313 | 51,7% |
+| Quảng cáo MXH trả phí | 2.078 | 606 | 250 | 356 | 58,7% |
+| Giảm giá 10% | 1.978 | 577 | 287 | 290 | 50,3% |
+| **Tổng** | **10.000** | **2.789** | **1.167** | **1.622** | **58,16%** |
 
 **Cách đọc theo chiến dịch.** Email cá nhân hóa có 605/2.050 khách thêm giỏ (**29,5%**) và 292/2.050 khách mua (**14,2%**). Ở đối chứng, hai tỷ lệ tương ứng là **23,6%** và **7,1%**. Khi đổi mẫu số sang khách đã có giỏ, tỷ lệ hoàn tất mua là **48,3%** và **30,1%**. Giảm giá 10% có tỷ lệ bỏ giỏ quan sát thấp nhất (**50,3%**), tiếp theo là email cá nhân hóa (**51,7%**). Các tỷ lệ có điều kiện này giúp mô tả phễu. Ước lượng tác động của việc gán chiến dịch dùng toàn bộ khách ở mục 5.5.
-
-**Vị trí của chỉ số không thoát.** Có **6.614 khách không thoát** và **480 khách vừa được ghi nhận thoát vừa có giỏ**. Vì vậy, cột không thoát là chỉ số tương tác riêng, còn tỷ lệ bỏ giỏ dùng mọi khách có giỏ. [Biểu đồ các chỉ số phễu](outputs/charts/02_funnel.png).
 
 **Liên hệ với giả thuyết:** Các tỷ lệ phễu là kết quả mô tả. Mục 5.2 kiểm định khác biệt tỷ lệ bỏ giỏ theo nhóm khách (H1), còn mục 5.5 kiểm định tác động lên tỷ lệ mua (H3).
 
@@ -158,12 +158,9 @@ Kiểm tra điều kiện Chi-square cho thấy ô có tần số kỳ vọng th
 
 **So sánh từng mức sau điều chỉnh.** Logistic trên cùng 459 khách kiểm soát đồng thời hồ sơ và bối cảnh truy cập. Mô hình dùng các biến lịch sử mua và chi tiêu gốc thay cho nhãn RFM. So với Bronze, Gold có OR **0,578** (KTC 95% **0,284–1,176**) và Silver có OR **0,627** (KTC 95% **0,344–1,143**). Hai ước lượng có hướng giảm odds không mua, nhưng khoảng tin cậy đều chứa 1 và từng hệ số chưa đạt ngưỡng Holm 5%. [Kết quả logistic theo từng hệ số](outputs/03_adjusted_baseline.csv).
 
-**Kiểm định chung cho H2.** Kiểm định tỷ số hợp lý bổ sung so sánh hai mô hình logistic trên đúng 459 khách và cùng bộ biến điều chỉnh. Mô hình đầy đủ có hạng thành viên, mô hình rút gọn bỏ cả biến này. Kết quả **χ²(3) = 8,71, p thô = 0,033** cho thấy tín hiệu ở cấp toàn biến. Đây là phép kiểm định bổ sung ngoài bảng hệ số của quy trình chạy chính. Kết quả có tính khám phá và chưa xác nhận hạng nào khác Bronze. H1 và H2 dùng hai phép kiểm định khác nhau. H1 so sánh tỷ lệ chưa điều chỉnh và xét Holm trên chín biến. H2 kiểm tra đóng góp chung của hạng thành viên trong mô hình có điều chỉnh.
+**Kiểm định khám phá về hạng thành viên.** Kiểm định tỷ số hợp lý so sánh hai mô hình logistic trên cùng 459 khách và cùng bộ biến điều chỉnh, với và không có hạng thành viên. Kết quả χ²(3) = 8,71, p thô = 0,033 cho thấy tín hiệu ở cấp toàn biến. Các so sánh từng hạng với Bronze chưa đạt ngưỡng Holm 5%.
 
-**Kết luận giả thuyết:**
-
-- **H1 chưa được ủng hộ.** Chưa bác bỏ H₀ về tỷ lệ bỏ giỏ bằng nhau theo hạng thành viên (p Holm = 0,082) hoặc theo RFM (p Holm = 0,494).
-- **H2 có tín hiệu ủng hộ ở mức khám phá.** Phép kiểm định chung bác bỏ H₀ rằng tất cả hệ số của hạng thành viên bằng 0 ở ngưỡng 5% theo p thô. Các so sánh từng hạng với Bronze chưa đạt ngưỡng Holm.
+**H1 chưa được ủng hộ.** Trong chín đặc điểm được xét, p Holm nhỏ nhất là 0,082 ở hạng thành viên.
 
 ### 5.3 Kiểm tra cân bằng trước chiến dịch
 
@@ -281,7 +278,7 @@ Cả hai mô hình sử dụng hồ sơ khách hàng, nhóm chiến dịch đư�
 
 Trong nhóm có giỏ, mô hình xếp điểm bỏ giỏ của khách không mua cao hơn khách đã mua trong khoảng 64,3% số cặp (tính nửa điểm cho cặp bằng nhau). Kiểm định chéo phân tầng 5 phần, lặp lại 10 lần trên mẫu có giỏ, cho AUC trung bình 0,658 với độ lệch chuẩn 0,020. Hai cách đánh giá đều cho thấy khả năng phân biệt còn hạn chế. Lượt xem và thời lượng có thể phát sinh sau khi thêm giỏ, nên kết quả chưa đánh giá khả năng dự báo ngay lúc thêm giỏ. [Kết quả theo thời gian](outputs/08_prediction_time.csv) · [Kết quả kiểm định chéo](outputs/08_model_performance.csv).
 
-**Liên hệ với giả thuyết:** Hai mô hình ở đây trả lời câu hỏi về hành vi trên nhiều nhóm chiến dịch. Kết luận H2 dùng riêng mô hình trên khách đối chứng có giỏ ở mục 5.2. AUC đánh giá khả năng dự báo, còn H2 kiểm tra liên hệ của toàn bộ biến hạng thành viên.
+**H2 được ủng hộ.** Lượt xem trang sản phẩm và thời lượng phiên đều đi cùng odds thêm giỏ cao hơn và odds bỏ giỏ thấp hơn trong nhóm đã có giỏ. Cả hai biến đạt p Holm < 0,05 ở cả hai mô hình. Các hệ số phản ánh mối liên hệ quan sát được trong phiên.
 
 ### 5.5 Tác động của chiến dịch
 
@@ -311,7 +308,9 @@ Chi tiết về độ bất định của hai chỉ tiêu tài chính:
 
 **Kết luận giả thuyết:**
 
-**H3 được ủng hộ.** Trên toàn bộ khách được phân nhóm, cả bốn chiến dịch làm tăng tỷ lệ mua so với đối chứng, với mức tăng ước lượng từ 3,16 đến 7,56 điểm phần trăm. Email cá nhân hóa còn làm tăng lợi nhuận ròng bình quân 2,59 £/khách (KTC 95% từ 1,76 đến 3,42 £). Khi hiệu chỉnh Holm chung cho tám so sánh của H3 (bốn chiến dịch × hai chỉ tiêu), cả năm kết quả trên vẫn đạt mức ý nghĩa 5%. Bảng tác động chính trình bày p Holm riêng theo từng chỉ tiêu.
+**H3 được ủng hộ.** Trên toàn bộ khách được phân nhóm, cả bốn chiến dịch làm tăng tỷ lệ mua so với đối chứng từ 3,16 đến 7,56 điểm phần trăm, với p Holm < 0,05 trong nhóm bốn so sánh về tỷ lệ mua.
+
+**H4 được ủng hộ.** So với đối chứng, email cá nhân hóa làm tăng cả lợi nhuận ròng bình quân (£2,59/khách) và doanh thu 90 ngày bình quân (£4,60/khách). Hai chỉ tiêu đều đạt p Holm < 0,05 theo hiệu chỉnh riêng cho từng chỉ tiêu.
 
 ### 5.6 Nguồn tạo ra mức tăng chuyển đổi
 
@@ -338,16 +337,16 @@ Bảng này tính trung bình trực tiếp trong từng nhóm chiến dịch. C
 
 | Chiến dịch | Chi phí/khách | Lợi nhuận ròng tăng thêm | ROMI | Doanh thu 90 ngày tăng thêm | Doanh thu tăng thêm/£1 chi phí |
 |---|---:|---:|---:|---:|---:|
-| Email cá nhân hóa | £0,07 | **£2,59** | **38,0** | **£4,57** | **65,2** |
-| Email thường | £0,04 | £0,58 | 15,5 | £1,50 | 37,6 |
-| Giảm giá 10% | £0,08 | £0,70 | 9,8 | £1,32 | 16,5 |
-| Quảng cáo MXH trả phí | £0,68 | £0,83 | 2,2 | £2,19 | 3,2 |
+| Email cá nhân hóa | £0,07 | **£2,59** | **37,0** | **£4,57** | **65,2** |
+| Email thường | £0,04 | £0,58 | 14,5 | £1,50 | 37,6 |
+| Giảm giá 10% | £0,08 | £0,70 | 8,8 | £1,32 | 16,5 |
+| Quảng cáo MXH trả phí | £0,68 | £0,83 | 1,2 | £2,19 | 3,2 |
 
-**Ví dụ cách đọc ROMI.** Email cá nhân hóa tạo khoảng **£2,66 lợi nhuận tăng thêm trước chi phí tiếp thị** và tốn **£0,07** mỗi khách. Tỷ số là **38,0 lần**. Sau chi phí, lợi nhuận tăng thêm còn khoảng **£2,59/khách**. Mẫu số nhỏ làm ROMI cao, nên cần đọc tỷ số cùng mức lợi nhuận bằng tiền. Theo định nghĩa của dự án, ROMI bằng 1 là hòa vốn.
+**Ví dụ cách đọc ROMI.** Email cá nhân hóa tạo khoảng **£2,59 lợi nhuận ròng tăng thêm/khách** với **£0,07 chi phí marketing tăng thêm/khách**. Dùng số chưa làm tròn, ROMI đạt **37,0 lần**, tương đương khoảng £37 lợi nhuận ròng tăng thêm trên mỗi £1 chi thêm cho marketing. Mẫu số nhỏ làm ROMI cao, nên cần đọc tỷ số cùng mức lợi nhuận bằng tiền. Hòa vốn tại **ROMI = 0**.
 
 Email cá nhân hóa dẫn đầu về lợi nhuận ròng tăng thêm, ROMI và doanh thu 90 ngày tăng thêm theo thống kê mô tả. Giảm giá 10% có mức tăng tỷ lệ mua ước lượng cao hơn một chút ở Bước 6, nhưng lợi nhuận ròng tăng thêm quan sát thấp hơn (**£0,70/khách**). Quảng cáo MXH có doanh thu 90 ngày tăng thêm mô tả **£2,19/khách**, với chi phí **£0,68/khách**. Việc so sánh chi phí và lợi nhuận giải thích vì sao xếp hạng theo tỷ lệ mua có thể khác xếp hạng theo hiệu quả kinh tế.
 
-**Liên hệ với giả thuyết:** Lợi nhuận tăng thêm quan sát cùng hướng với H3. Bằng chứng kiểm định nằm ở mục 5.5. ROMI bổ sung góc nhìn về chi phí cho quyết định triển khai.
+ROMI bổ sung góc nhìn về chi phí cho quyết định triển khai. H4 được kiểm định ở mục 5.5 bằng lợi nhuận ròng và doanh thu 90 ngày.
 
 #### Hiệu quả kinh tế theo phân khúc RFM
 
@@ -365,7 +364,7 @@ Trong từng phân khúc, chênh lệch được tính bằng trung bình của 
 
 Email cá nhân hóa đứng đầu về lợi nhuận ròng ở 6/7 phân khúc và về doanh thu 90 ngày ở 4/7 phân khúc. Riêng nhóm Loyal, email thường dẫn đầu về lợi nhuận ròng, còn giảm giá 10% dẫn đầu về doanh thu 90 ngày. Ở nhóm Need attention, doanh thu 90 ngày của cả bốn chiến dịch đều thấp hơn đối chứng. Email cá nhân hóa có mức chênh lệch âm nhỏ nhất, −£3,60/khách.
 
-Bảng trình bày kết quả mô tả. Kiểm định Wald ở mục 5.8 xét lợi nhuận ròng và chuyển đổi. Xem [chênh lệch lợi nhuận ròng](outputs/07_effect_by_rfm_segment.csv), [chênh lệch doanh thu 90 ngày](outputs/06_rfm_revenue_90d.csv) và [tỷ lệ bỏ giỏ nền](outputs/07_rfm_segments.csv) theo phân khúc.
+Bảng trình bày kết quả mô tả. Kiểm định Wald ở mục 5.8 xét lợi nhuận ròng và chuyển đổi. Xem [chênh lệch lợi nhuận ròng](outputs/07_effect_by_rfm_segment.csv) và [chênh lệch doanh thu 90 ngày](outputs/06_rfm_revenue_90d.csv) theo phân khúc.
 
 ### 5.8 Tác động theo nhóm khách
 
@@ -380,9 +379,7 @@ Trong mô hình tương tác với RFM, trạng thái khách chưa từng mua đ
 | Khách mới/cũ | 1,000 | 1,000 | Không |
 | Phân khúc RFM | 1,000 | 1,000 | Không |
 
-**Cách đọc tương tác.** Bước 8 kiểm tra liệu chênh lệch giữa chiến dịch và đối chứng có thay đổi theo nhóm khách hay không. Thiết bị có p Holm thấp nhất đối với lợi nhuận (**0,361**), vẫn cao hơn ngưỡng 5%. Dữ liệu chưa ủng hộ H4. Các nhóm nhỏ có thể cho ước lượng kém chính xác, nên kết quả chưa đủ để khẳng định hiệu quả giống nhau ở mọi nhóm.
-
-**Kết luận giả thuyết:** **H4 chưa được ủng hộ.** Chưa bác bỏ H₀ rằng các hệ số tương tác giữa chiến dịch và biến phân nhóm đều bằng 0 đối với lợi nhuận, xét riêng từng biến trong bốn biến đã kiểm định.
+**H5 chưa được ủng hộ.** Trong bốn kiểm định tương tác về lợi nhuận, p Holm thấp nhất là **0,361** ở biến thiết bị. Các nhóm nhỏ có thể cho ước lượng kém chính xác.
 
 Email thường đứng đầu về lợi nhuận ròng quan sát trong nhóm Loyal (mục 5.7). Kiểm định tương tác chiến dịch × RFM chưa cung cấp đủ bằng chứng để chọn email thường riêng cho nhóm này.
 
@@ -403,7 +400,7 @@ Cả bốn quy tắc phân nhóm đều có lợi nhuận ngoài mẫu trung bì
 
 **Ví dụ với RFM.** Trên toàn mẫu, email thường có lợi nhuận trung bình cao nhất trong nhóm Loyal, nên đây là một ứng viên để kiểm tra. Khi quy tắc RFM được học trên tập huấn luyện rồi đánh giá trên tập giữ lại, lợi nhuận trung bình là **£4,74/khách**, thấp hơn **£0,39/khách** so với phương án chung. Quy tắc này thắng ở **16,5%** lần chia. Kết quả minh họa vì sao một chiến dịch đứng đầu trong một phân khúc trên dữ liệu quan sát vẫn cần được kiểm tra ngoài mẫu trước khi dùng để nhắm khách.
 
-**Liên hệ với giả thuyết:** H4 được kiểm định bằng tương tác ở mục 5.8. Phần IPW trả lời câu hỏi ra quyết định riêng là quy tắc nhắm theo nhóm có tạo nhiều lợi nhuận hơn phương án chung trên dữ liệu giữ lại hay không.
+H5 được kiểm định bằng tương tác ở mục 5.8. IPW đánh giá lợi nhuận của quy tắc chọn chiến dịch theo nhóm trên dữ liệu giữ lại.
 
 ---
 
@@ -413,10 +410,11 @@ Cả bốn quy tắc phân nhóm đều có lợi nhuận ngoài mẫu trung bì
 
 | Giả thuyết | Bằng chứng chính | Kết luận trong dữ liệu NovaRetail |
 |---|---|---|
-| H1 — Khác biệt theo hạng thành viên hoặc RFM | Trong 459 khách đối chứng có giỏ, p Holm lần lượt là 0,082 và 0,494 | Chưa được ủng hộ ở mức 5% |
-| H2 — Liên hệ chung của hạng thành viên sau điều chỉnh | Kiểm định tỷ số hợp lý bổ sung, χ²(3) = 8,71, p thô = 0,033 | Có tín hiệu khám phá ở cấp toàn biến. Chưa xác nhận hạng cụ thể khác Bronze |
-| H3 — Ít nhất một chiến dịch tăng tỷ lệ mua hoặc lợi nhuận ròng | Cả bốn chiến dịch tăng tỷ lệ mua. Email cá nhân hóa tăng thêm 2,59 £ lợi nhuận ròng/khách. Cả năm kết quả đạt ngưỡng Holm chung cho tám so sánh | Được ủng hộ |
-| H4 — Tác động lên lợi nhuận khác theo nhóm | p Holm nhỏ nhất của bốn kiểm định tương tác về lợi nhuận = 0,361 | Chưa được ủng hộ ở mức 5% |
+| H1 — Tỷ lệ bỏ giỏ khác theo đặc điểm khách và bối cảnh truy cập | p Holm nhỏ nhất trong chín kiểm định ở nhóm đối chứng có giỏ là 0,082 | Chưa được ủng hộ ở mức 5% |
+| H2 — Tương tác trong phiên liên quan đến thêm giỏ và bỏ giỏ | Lượt xem trang sản phẩm và thời lượng phiên đi cùng odds thêm giỏ cao hơn và odds bỏ giỏ thấp hơn, với p Holm < 0,05 ở cả hai mô hình | Được ủng hộ |
+| H3 — Ít nhất một chiến dịch tăng tỷ lệ mua trong phiên | Cả bốn chiến dịch làm tăng tỷ lệ mua từ 3,16 đến 7,56 điểm phần trăm, với p Holm < 0,05 | Được ủng hộ |
+| H4 — Ít nhất một chiến dịch tăng cả lợi nhuận ròng và doanh thu 90 ngày | Email cá nhân hóa tăng lần lượt £2,59 và £4,60/khách, với p Holm < 0,05 cho cả hai chỉ tiêu | Được ủng hộ |
+| H5 — Tác động lên lợi nhuận khác theo nhóm khách | p Holm nhỏ nhất của bốn kiểm định tương tác về lợi nhuận là 0,361 | Chưa được ủng hộ ở mức 5% |
 
 ### 6.2 Thảo luận kết quả
 
@@ -441,7 +439,7 @@ Nếu áp dụng trong thực tế, cần thử nghiệm lại trên khách th�
 - Phân tích nhóm đối chứng có 459 khách có giỏ. Các bảng Chi-square đã qua kiểm tra tần số kỳ vọng, song các ước lượng logistic theo từng mức vẫn có thể có khoảng tin cậy rộng.
 - Ngưỡng đặt tên phân khúc RFM là quy ước của dự án, không phải chuẩn duy nhất.
 - `session_duration_min`, `pages_viewed` và `product_views` tổng hợp cả phiên. Nếu dùng mô hình để chấm điểm ngay lúc thêm giỏ, các biến này có thể chứa thông tin chưa có ở thời điểm chấm điểm.
-- Các khoảng tin cậy 95% của OR là khoảng chưa hiệu chỉnh nhiều phép thử. Kết luận theo từng hệ số dựa trên p Holm. Kiểm định H2 ở cấp toàn biến là phân tích bổ sung với p thô nên được diễn giải ở mức khám phá.
+- Các khoảng tin cậy 95% của OR chưa hiệu chỉnh nhiều phép thử. Kết luận theo từng hệ số dựa trên p Holm. Kiểm định tỷ số hợp lý về hạng thành viên dùng p thô và có tính khám phá.
 - IPW có độ biến động và chính sách được giới hạn ở các quy tắc nhóm đơn giản; kết quả không loại trừ mọi phương pháp cá nhân hóa khác.
 - Kết quả kinh tế dựa trên giả định chi phí và lợi nhuận của dữ liệu mô phỏng, không phải dự báo tài chính.
 
@@ -458,13 +456,11 @@ Nếu áp dụng trong thực tế, cần thử nghiệm lại trên khách th�
 
 ## 8. Khả năng tái lập và kiểm thử
 
-### 8.1 Cấu trúc dự án
+### 8.1 Cấu trúc gói nộp
 
 ```text
 cart_abandonment/
-├── analysis.py
-├── analysis.ipynb
-├── test_analysis.py
+├── analysis_romi_net.ipynb
 ├── README.md
 ├── data/
 │   ├── NovaRetail_Dataset_v1.0.csv
@@ -476,20 +472,17 @@ cart_abandonment/
     └── summary.txt
 ```
 
+Để người chấm chạy lại phân tích, nộp `analysis_romi_net.ipynb` cùng `data/NovaRetail_Dataset_v1.0.csv` và giữ đúng cấu trúc thư mục. Đính kèm `outputs/` nếu cần xem trước kết quả hoặc đề bài yêu cầu.
+
 ### 8.2 Lệnh chạy
 
-Từ thư mục `cart_abandonment`:
-
-```powershell
-python analysis.py
-python -m pytest -q
-```
+Mở `analysis_romi_net.ipynb` trong Jupyter và chọn **Run All**. Notebook xuất các bảng, hình PNG/SVG và `outputs/summary.txt`, sau đó chạy ba nhóm kiểm tra. Chọn **Save** để lưu kết quả hiển thị ngay trong notebook.
 
 Các thư viện được sử dụng: NumPy, pandas, SciPy, statsmodels, scikit-learn và Matplotlib. Seed cố định của dự án là `20260910`.
 
 ### 8.3 Nội dung kiểm thử tự động
 
-`test_analysis.py` gồm ba kiểm thử bao phủ:
+Mục **Kiểm tra kết quả** ở cuối notebook gồm ba nhóm kiểm tra:
 
 - IPW khôi phục đúng trung bình của nhóm chiến dịch trong ví dụ kiểm soát.
 - Tổng số khách có giỏ và số khách có giỏ ở đối chứng.
@@ -499,6 +492,7 @@ Các thư viện được sử dụng: NumPy, pandas, SciPy, statsmodels, scikit
 - Công thức lợi nhuận và ROMI không trừ chi phí marketing hai lần.
 - Phân khúc RFM không thay đổi khi xáo thứ tự dòng.
 - Tổng số phiên theo bốn trạng thái đối chiếu số lượng giỏ và mua.
+- Số liệu và cấu trúc của CSV phễu, các nhãn trong hình phễu và các tệp biểu đồ xuất ra.
 - Chấm điểm RFM cho tập giữ lại theo phân phối của tập huấn luyện.
 
 ---
@@ -507,7 +501,7 @@ Các thư viện được sử dụng: NumPy, pandas, SciPy, statsmodels, scikit
 
 | File | Nội dung |
 |---|---|
-| `02_funnel.csv` | Phễu và tỷ lệ bỏ giỏ theo chiến dịch |
+| `02_funnel.csv` | Số khách ở ba tầng và số bỏ giỏ. `cart_rate` và `purchase_rate` tính trên tổng khách. `completion_rate` và `abandon_rate` tính trên khách có giỏ. |
 | `02_cart_quantities.csv` | Đối chiếu số lượng thêm giỏ và mua theo chiến dịch |
 | `03_baseline_rates.csv` | Tỷ lệ bỏ giỏ nền theo từng mức của biến nhóm |
 | `03_chi_square.csv` | Chi-square, Cramér's V, p-value Holm và kiểm tra tần số kỳ vọng |
@@ -516,11 +510,10 @@ Các thư viện được sử dụng: NumPy, pandas, SciPy, statsmodels, scikit
 | `04_smd_full.csv` | SMD đầy đủ của từng biến nền |
 | `05_effects.csv` | Tác động điều chỉnh của chiến dịch |
 | `05_decomposition.csv` | Phân rã mức tăng tỷ lệ mua |
-| `06_economics.csv` | Chỉ tiêu chi phí, lợi nhuận, ROMI và doanh thu |
+| `06_economics.csv` | Chi phí, lợi nhuận, ROMI sau chi phí marketing và doanh thu |
 | `06_rfm_revenue_90d.csv` | Chênh lệch doanh thu 90 ngày mỗi khách so với đối chứng theo phân khúc RFM |
 | `07_interactions.csv` | Kiểm định tương tác theo nhóm con |
 | `07_effect_by_*.csv` | Chênh lệch lợi nhuận mô tả theo bốn biến nhóm |
-| `07_rfm_segments.csv` | Quy mô, bỏ giỏ nền và chênh lệch lợi nhuận mô tả theo RFM |
 | `08_add_cart_odds.csv` | Odds ratio của mô hình thêm giỏ trên toàn mẫu |
 | `08_logit_odds.csv` | Odds ratio của mô hình không mua trong nhóm đã thêm giỏ |
 | `08_cart_stage_comparison.csv` | OR, khoảng tin cậy 95%, p-value Holm và cờ tăng ở cả hai giai đoạn |
